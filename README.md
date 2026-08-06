@@ -14,7 +14,8 @@ Markerless pose + wearable IMU → filtered joint states, humanoid joint command
 
 ### 🧠 AI, agents & research tooling
 
-- **[CSIS](https://github.com/jim4226/CSIS)** — Continuous Self-Improving System: a multi-agent prototype built in public across 9 red-team → fix → regression cycles (213 tests, 99 findings closed).
+- **[CSIS](https://github.com/jim4226/CSIS)** — Continuous Self-Improving System: a multi-agent prototype built in public across 9 red-team → fix → regression cycles (246 tests, 99 findings closed).
+- **[Bench](https://github.com/jim4226/FoundersIncHackathon)** ([demo](https://foundersinchacknight.netlify.app)) — EEG- and camera-powered workbench that turns physical design interactions into agent-readable project history.
 - **[claude-workspace-brain](https://github.com/jim4226/claude-workspace-brain)** — Zero-dependency persistent memory for Claude Code that survives context compaction. One markdown file, two hooks.
 - **[HumanVector Atlas](https://jim4226.github.io)** ([code](https://github.com/jim4226/ClaudeScienceHackathon_2026)) — Interactive cross-cohort biomedical evidence atlas (ECG, MRI, CT, genomics) for my *From Clocks to Coordinates* research.
 
@@ -32,4 +33,4 @@ Markerless pose + wearable IMU → filtered joint states, humanoid joint command
 
 ### 📫 Links
 
-[Portfolio](https://jim4226.github.io) · [Google Scholar / PubMed](https://pubmed.ncbi.nlm.nih.gov/?term=Mohammed+J+proprioception) · jim4226@miami.edu
+[Portfolio](https://jaronm.com/) · [Google Scholar / PubMed](https://pubmed.ncbi.nlm.nih.gov/?term=Mohammed+J+proprioception) · jim4226@miami.edu
