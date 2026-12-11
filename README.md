@@ -25,7 +25,7 @@ Morph's robots are designed and tested in simulation; nothing from Morph has bee
 
 ### Papers
 
-- Two-dimensional to three-dimensional knee reconstruction from radiographs and fluoroscopy: A systematic review of methods and accuracy (1995-2025). *PLOS ONE*, 2026. [doi:10.1371/journal.pone.0356987](https://doi.org/10.1371/journal.pone.0356987)
+- Two-dimensional to three-dimensional knee reconstruction from radiographs and fluoroscopy: A systematic review of methods and accuracy (1995-2025). *PLOS ONE*, 2026; second author. [doi:10.1371/journal.pone.0356987](https://doi.org/10.1371/journal.pone.0356987)
 - The role of obesity in physiological stress, balance, and proprioception during repetitive manual material handling tasks. *PLOS ONE*, 2025; second author. [doi:10.1371/journal.pone.0324996](https://doi.org/10.1371/journal.pone.0324996)
 - Also: three posters accepted for ORS 2027 (two as first author), seven presentations since 2024, and two manuscripts under review. [Full record](https://jaronm.com/research).
 
