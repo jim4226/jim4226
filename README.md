@@ -2,7 +2,7 @@
 
 Mechanical Engineering and Physics, University of Miami · PhD applicant, Fall 2027
 
-I measure how people stay on their feet, to build devices that help them. I write Morph, design software for robotic arms and soft robots, and I work on knee imaging and wearable sensing.
+I measure how people stay on their feet, to build devices that help them. I write Morph, a design tool for robotic arms and soft robots, and I work on knee imaging and wearable sensing.
 
 **Portfolio: [jaronm.com](https://jaronm.com)** · **[For PhD admissions](https://jaronm.com/phd)** · [Robotics demos](https://jaronm.com/robotics) · [Papers](https://jaronm.com/research) · [Code](https://jaronm.com/code)
 
@@ -26,11 +26,11 @@ Morph's robots are designed and tested in simulation; nothing from Morph has bee
 ### Code
 
 - [biomech-teleop](https://github.com/jim4226/biomech-teleop): body pose from a camera and wearable-IMU signals in; filtered joint angles, gait phase and humanoid joint commands out. The Python core has a quaternion EKF, damped-least-squares IK, pose+IMU Kalman fusion and an adaptive oscillator for gait phase. A header-only C++17 core has the EKF, IK and oscillator, and a ROS 2 layer wraps the Python core. 50 Python unit tests run on synthetic input. The code has not driven a physical robot.
-- [HumanVector](https://github.com/jim4226/ClaudeScienceHackathon_2026): four ECG age clocks, one per electrical phase of the heartbeat. The prespecified test of whether disagreement among the four clocks predicts mortality was null (HR 1.01, n = 74,715). The browser port on my site (jaronm.com) matches this repository's Python on 135 of 135 test ECGs. [Project page](https://jaronm.com/work/humanvector).
+- [HumanVector](https://github.com/jim4226/ClaudeScienceHackathon_2026): four ECG age clocks, one per electrical phase of the heartbeat. The prespecified test of whether disagreement among the four clocks predicts mortality was null (HR 1.01, n = 74,715). The browser port on my site (jaronm.com) matches the HumanVector repository's Python on 135 of 135 test ECGs. [Project page](https://jaronm.com/work/humanvector).
 - [CSIS](https://github.com/jim4226/CSIS): a multi-agent prototype built in public over nine red-team, fix and regression-test cycles; 99 findings: 96 closed, 3 deferred; 286 tests passing on Linux.
 - [Workspace Brain](https://github.com/jim4226/claude-workspace-brain): one Markdown file and two hooks that keep a coding agent's project notes across context resets.
 - Also public: [Bench](https://github.com/jim4226/FoundersIncHackathon), a hackathon prototype in which an overhead camera and an EEG headband turn work at a desk into a project history an agent can read, and [HumanVector Atlas](https://github.com/jim4226/jim4226.github.io), the interactive companion to the ECG work.
-- Morph's code is private for now. It has 430 test files with 4,933 test functions.
+- Morph's code is private for now. Its development branch has 430 test files with 4,933 test functions.
 
 ### Papers
 
