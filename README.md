@@ -36,6 +36,6 @@ Morph's robots are designed and tested in simulation; nothing from Morph has bee
 - [CSIS](https://github.com/jim4226/CSIS): a multi-agent prototype built in public over nine red-team, fix and regression-test cycles; 99 findings closed, 282 tests passing.
 - [claude-workspace-brain](https://github.com/jim4226/claude-workspace-brain): one Markdown file and two hooks that keep a coding agent's project notes across context resets.
 - Also public: [Bench](https://github.com/jim4226/FoundersIncHackathon), a hackathon prototype in which an overhead camera and an EEG headband turn work at a desk into a project history an agent can read, and [HumanVector Atlas](https://github.com/jim4226/jim4226.github.io), the interactive companion to the ECG work.
-- Morph's code is private for now; I can share access on request. It has 430 test files with 4,933 test functions.
+- Morph's code is private for now. It has 430 test files with 4,933 test functions.
 
 Contact: jim4226@miami.edu
