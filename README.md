@@ -1,6 +1,6 @@
 # Jaron Mohammed
 
-Mechanical Engineering and Physics · University of Miami · PhD applicant for Fall 2027
+Mechanical Engineering · University of Miami · PhD applicant for Fall 2027
 
 I study how people keep their balance under load. I built a [two-sensor knee instrument](https://jaronm.com/work/musculoskeletal) to measure joint position sense and now work on estimating knee motion from noisy signals. I want to use those measurements to design wearable devices that help people stay on their feet.
 
