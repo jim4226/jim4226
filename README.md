@@ -1,6 +1,6 @@
 # Jaron Mohammed
 
-Mechanical Engineering and Physics · University of Miami · PhD applicant for Fall 2027
+Mechanical Engineering · University of Miami · PhD applicant for Fall 2027
 
 I study how people keep their balance under load. I built a [two-sensor knee instrument](https://jaronm.com/work/musculoskeletal) to measure joint position sense and now work on estimating knee motion from noisy signals. I want to use those measurements to design wearable devices that help people stay on their feet.
 
@@ -31,6 +31,6 @@ Does disagreement between four phase-specific ECG age estimates help predict mor
 - **[Workspace Brain](https://github.com/jim4226/claude-workspace-brain/releases/tag/v0.2.1)** uses Markdown and two hooks to preserve decisions across coding sessions. I developed the viewer and evaluation with Claude. In a [recorded A/B test](https://github.com/jim4226/claude-workspace-brain#eval-harness-does-the-brain-help), answers with notes scored higher on five questions about a fictional project. Developer productivity was outside the test.
 - **[CSIS](https://github.com/jim4226/CSIS)** explores which changes an agent should keep in memory. I proposed the architecture and worked with Claude on implementation. The [offline demo](https://github.com/jim4226/CSIS/blob/main/scripts/demo_pr_scenario.py) accepts one of five scripted patches and rolls back four. The [internal review record](https://github.com/jim4226/CSIS/blob/main/CYCLES.md#the-numbers) lists three deferred findings.
 
-<a href="https://jaronm.com"><img src="assets/work.gif" width="520" alt="Lab work, a knee instrument, and a soft gripper design and simulation in Morph"></a>
+<a href="https://jaronm.com"><img src="assets/proposal-film.gif" width="520" alt="Sixteen seconds from my proposal film, seven drawn shots, each labelled with what its evidence is: the question, which parts of a wearable device have to be tuned to one person and which can stay fixed for everyone (plan); the two-sensor brace I built, with which 30 volunteers tried to reproduce a 40-degree knee bend blindfolded (published, PLOS ONE 2025); knees from two X-rays, 0.98 mm, femur vs CT, 100 knees (measured, second author, under review); Morph, the design software I built, closing a casting mold round a soft gripper (design only, not built); the elbow exosuit I built in our lab, where our model predicted 11.7 N, we measured 8.6 N and our tests couldn't separate the likely causes (measured); a pipe crawler that should climb and slid back in every simulated climb (simulated); and the loop I want to build, a model proposing a device for one person, drawn as a dashed sleeve on a leg (plan, not built)"></a>
 
-[Lab and instrument](https://jaronm.com/work/musculoskeletal) · [Morph](https://jaronm.com/work/morph) generates robot designs. The gripper shown here is a simulation. Morph’s code is private.
+Sixteen seconds from my proposal film. Each shot is labelled with its evidence: published, measured, simulated, design only or plan. [Lab and instrument](https://jaronm.com/work/musculoskeletal) · [Morph](https://jaronm.com/work/morph) generates robot designs. The mold and the crawler shown here are not built. Morph’s code is private.
