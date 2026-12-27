@@ -2,35 +2,57 @@
 
 Mechanical Engineering · University of Miami · PhD applicant for Fall 2027
 
-I study how people keep their balance under load. I built a [two-sensor knee instrument](https://jaronm.com/work/musculoskeletal) to measure joint position sense and now work on estimating knee motion from noisy signals. I want to use those measurements to design wearable devices that help people stay on their feet.
+Could you find 40° of knee bend again with your eyes closed? I built a [two-sensor brace](https://jaronm.com/work/musculoskeletal) to measure that error. I also build software for teams picking up unfinished work. You can run the same experiment I did, including the cases where my first approach failed.
 
-[Knee tracking](https://github.com/jim4226/biomech-teleop) · [ECG clocks](https://github.com/jim4226/humanvector-ecg-age-clocks) · [Research portfolio](https://jaronm.com/research) · [PhD interests](https://jaronm.com/phd) · [Robotics demos](https://jaronm.com/robotics) · [jim4226@miami.edu](mailto:jim4226@miami.edu)
+[Research](https://jaronm.com/research) · [Robotics demos](https://jaronm.com/robotics) · [PhD interests](https://jaronm.com/phd) · [jim4226@miami.edu](mailto:jim4226@miami.edu)
+
+## Try a build
+
+These project links open working branches with examples you can run locally. I use Claude and Codex for implementation and testing.
+
+### [Workspace Brain](https://github.com/jim4226/claude-workspace-brain/tree/feat/plugin-handoff-evaluation) · Which tickets can the next shift trust?
+
+I built a Markdown viewer, a Claude Code plugin and an evaluation for project handoffs. In the [sample shift](https://github.com/jim4226/claude-workspace-brain/blob/feat/plugin-handoff-evaluation/examples/shift-end.md), a scanner is both calibrated and blocked. Another ticket disappeared. The local report shows the original lines for both. You can check them without sending the notes to a model.
+
+[Run the comparison](https://github.com/jim4226/claude-workspace-brain/tree/feat/plugin-handoff-evaluation#quickstart) · [Inspect the Skill](https://github.com/jim4226/claude-workspace-brain/blob/feat/plugin-handoff-evaluation/skills/handoff/SKILL.md) · [See what the model missed](https://github.com/jim4226/claude-workspace-brain/blob/feat/plugin-handoff-evaluation/eval/evidence/handoff-retest.md)
+
+Do headings help? In [40 synthetic questions with four answer orders](https://github.com/jim4226/claude-workspace-brain/blob/feat/plugin-handoff-evaluation/eval/evidence/README.md), local Qwen3-4B scored **147/160 with either structured notes or a plain summary** and 118/160 with only the latest update. In a separate six-task follow-up, invoking the Skill directly passed five checks versus one for ordinary requests. Two extra passes came from formatting.
+
+### [Bench](https://github.com/jim4226/bench-eeg-camera-workbench/tree/fix/review-integrity-and-replay) · Which prototype got the thumbs-up?
+
+I integrated a camera, gesture voting and a headband signal into a design log. A vote should stay with its prototype when two tracked objects trade places. The [regression tests](https://github.com/jim4226/bench-eeg-camera-workbench/blob/fix/review-integrity-and-replay/tests/test_decisions.py) cover identity changes and archived designs.
+
+[Run the offline simulation](https://github.com/jim4226/bench-eeg-camera-workbench/tree/fix/review-integrity-and-replay#try-the-offline-record) · [Watch the hardware recording](https://foundersinchacknight.netlify.app/live-demo.mp4)
+
+Try the same change at three scores. Only the simulated record changes. The score has no validation as a measure of mental workload. Alper Sametoglu built gesture recognition and the rejection flow. Claude authored the EEG and phone camera commits.
+
+### [Biomech Teleop](https://github.com/jim4226/biomech-teleop/tree/feat/fair-fusion-benchmark) · How long can the camera go dark?
+
+I built a Python and C++ motion library. Combining pose and inertial data reduced knee angle error from **3.06° to 0.50° RMSE** on the same 1,114 synthetic camera frames.
+
+When I simulated a two-second camera outage, estimating a steady sensor offset cut mean error from **4.73° to 0.55°**. When the offset reversed, a simpler method won all ten trials.
+
+[Run the benchmark](https://github.com/jim4226/biomech-teleop/tree/feat/fair-fusion-benchmark#quickstart) · [Compare six conditions](https://github.com/jim4226/biomech-teleop/blob/feat/fair-fusion-benchmark/docs/benchmark.md) · [Inspect the scores](https://github.com/jim4226/biomech-teleop/blob/feat/fair-fusion-benchmark/docs/knee-scores.csv)
+
+### [CSIS](https://github.com/jim4226/CSIS/tree/feat/replayable-decision-report) · What should an agent remember?
+
+One accepted patch and four rollbacks can still be the wrong result. I proposed the architecture and worked with Claude on implementation. The [offline report](https://github.com/jim4226/CSIS/tree/feat/replayable-decision-report#quickstart) lets you inspect each decision on five scripted proposals. [Swap two cases](https://github.com/jim4226/CSIS/blob/feat/replayable-decision-report/tests/test_pr_report.py) and the check fails even though the totals match.
 
 ## Peer-reviewed research
 
 - **[Balance under load](https://doi.org/10.1371/journal.pone.0324996) · PLOS ONE, 2025.** I helped design and analyze the experiments as [second author](https://journals.plos.org/plosone/article/authors?id=10.1371/journal.pone.0324996). In 30 participants, our mixed-effects model linked each additional kcal/min of energy expenditure during manual handling to 3.85 seconds less in heel-to-toe stance. The study did not track workplace falls.
 - **[Reconstructing 3D knees from 2D images](https://doi.org/10.1371/journal.pone.0356987) · PLOS ONE, 2026.** As [second author](https://journals.plos.org/plosone/article/authors?id=10.1371/journal.pone.0356987), I helped curate and analyze 28 studies and draft the review. Recent methods reported root mean square errors around 0.5–1.0 mm. Different accuracy metrics and validation protocols prevented a pooled estimate.
 
-## Research code
+## [HumanVector](https://github.com/jim4226/humanvector-ecg-age-clocks/tree/fix/portable-manifest-checkout) · Testing four ECG age clocks
 
-### [biomech-teleop](https://github.com/jim4226/biomech-teleop) · Tracking knee flexion
+Does disagreement between four phase-specific ECG age estimates help predict mortality? **The prespecified test was null** in 74,715 CODE‑15% cases (hazard ratio per SD 1.010, 95% CI 0.983–1.039). I designed and analyzed the study with [Claude’s help](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/CLAUDE_SCIENCE_METHODS.md) on hypotheses, code and review. The drug analysis is exploratory. The [Atlas](https://github.com/jim4226/jim4226.github.io/tree/fix/atlas-visitor-journey) draws on **independent cohorts**, so the ECG and imaging panels represent different people.
 
-I developed a Python and C++ library with Claude’s help to track knee motion between noisy pose samples. In one **synthetic** 45-second walk, a Kalman filter combining pose and inertial rates reduced knee angle RMSE from **3.06° to 0.50°**. The demo and figure use simulated inputs. No real sensors or physical robot were tested.
+[Hackathon manuscript](https://jim4226.github.io/papers/from-clocks-to-coordinates-full-paper.pdf) · [Interactive result](https://jim4226.github.io/results/?slide=null) · [Claim ledger](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md) · [Reproduce](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/fix/portable-manifest-checkout/REPRODUCE.md) · [Test the Atlas offline](https://github.com/jim4226/jim4226.github.io/tree/fix/atlas-visitor-journey#checks)
 
-[Run the demo](https://github.com/jim4226/biomech-teleop#quickstart) · [Synthetic trace](https://github.com/jim4226/biomech-teleop/blob/main/demo/figures/fusion_knee.png) · [Data assumptions](https://github.com/jim4226/biomech-teleop/blob/main/docs/provenance.md)
+## From the workshop
 
-### [HumanVector](https://github.com/jim4226/humanvector-ecg-age-clocks) · Testing four ECG age clocks
+<a href="https://jaronm.com"><img src="assets/proposal-film.gif" width="520" alt="A knee brace, a reconstructed bone, a gripper mold, an elbow exosuit test, a simulated crawler and a proposed wearable. Each shot labels its evidence."></a>
 
-Does disagreement between four phase-specific ECG age estimates help predict mortality? **The prespecified test was null** in 74,715 CODE‑15% cases (hazard ratio per SD 1.010, 95% CI 0.983–1.039). I designed and analyzed the study with [Claude’s help](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/CLAUDE_SCIENCE_METHODS.md) on hypotheses, code and review. The drug analysis is exploratory. The [Atlas](https://github.com/jim4226/jim4226.github.io) draws on **independent cohorts**, so the ECG and imaging panels represent different people.
+For my elbow exosuit, we predicted **11.7 N** and measured **8.6 N**. We could not isolate the cause. This 16-second film labels which designs we measured, simulated or proposed.
 
-[Hackathon manuscript](https://jim4226.github.io/papers/from-clocks-to-coordinates-full-paper.pdf) · [Interactive result](https://jim4226.github.io/results/?slide=null) · [Claim ledger](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md) · [Reproduce](https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/REPRODUCE.md)
-
-## Prototypes and developer tools
-
-- **[Bench](https://github.com/jim4226/bench-eeg-camera-workbench)** logs design decisions. I integrated the system. Claude authored the EEG and phone camera commits. Alper Sametoglu built gesture recognition and the rejection flow. In [simulation](https://foundersinchacknight.netlify.app/control?demo=1), the same approval can advance a design or trigger review. The [hardware recording](https://foundersinchacknight.netlify.app/live-demo.mp4) shows the setup running. The EEG score remains unvalidated for mental workload.
-- **[Workspace Brain](https://github.com/jim4226/claude-workspace-brain/releases/tag/v0.2.1)** uses Markdown and two hooks to preserve decisions across coding sessions. I developed the viewer and evaluation with Claude. In a [recorded A/B test](https://github.com/jim4226/claude-workspace-brain#eval-harness-does-the-brain-help), answers with notes scored higher on five questions about a fictional project. Developer productivity was outside the test.
-- **[CSIS](https://github.com/jim4226/CSIS)** explores which changes an agent should keep in memory. I proposed the architecture and worked with Claude on implementation. The [offline demo](https://github.com/jim4226/CSIS/blob/main/scripts/demo_pr_scenario.py) accepts one of five scripted patches and rolls back four. The [internal review record](https://github.com/jim4226/CSIS/blob/main/CYCLES.md#the-numbers) lists three deferred findings.
-
-<a href="https://jaronm.com"><img src="assets/proposal-film.gif" width="520" alt="Sixteen seconds from my proposal film, seven drawn shots, each labelled with what its evidence is: the question, which parts of a wearable device have to be tuned to one person and which can stay fixed for everyone (plan); the two-sensor brace I built, with which 30 volunteers tried to reproduce a 40-degree knee bend blindfolded (published, PLOS ONE 2025); knees from two X-rays, 0.98 mm, femur vs CT, 100 knees (measured, second author, under review); Morph, the design software I built, closing a casting mold round a soft gripper (design only, not built); the elbow exosuit I built in our lab, where our model predicted 11.7 N, we measured 8.6 N and our tests couldn't separate the likely causes (measured); a pipe crawler that should climb and slid back in every simulated climb (simulated); and the loop I want to build, a model proposing a device for one person, drawn as a dashed sleeve on a leg (plan, not built)"></a>
-
-Sixteen seconds from my proposal film. Each shot is labelled with its evidence: published, measured, simulated, design only or plan. [Lab and instrument](https://jaronm.com/work/musculoskeletal) · [Morph](https://jaronm.com/work/morph) generates robot designs. The mold and the crawler shown here are not built. Morph’s code is private.
+[Lab and instrument](https://jaronm.com/work/musculoskeletal) · [Morph](https://jaronm.com/work/morph) generates robot designs. Its code is private.
