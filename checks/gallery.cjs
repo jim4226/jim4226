@@ -23,7 +23,19 @@ async function auditServer(){
     if(!file.startsWith(folder+path.sep)){res.writeHead(404).end();return}
     require('node:fs').readFile(file,(err,bytes)=>{
       if(err){res.writeHead(404).end();return}
-      res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Content-Length':bytes.length});
+      // Mirror static hosts that support seeking before the whole film has loaded.
+      const headers = {'Content-Type':types[path.extname(file)]||'application/octet-stream',
+        'Content-Length':bytes.length, 'Accept-Ranges':'bytes'};
+      const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+      if (range) {
+        const first=Number(range[1]), last=range[2] ? Math.min(bytes.length-1, Number(range[2])) : bytes.length-1;
+        if (first > last) {res.writeHead(416, {'Content-Range':'bytes */'+bytes.length}).end(); return}
+        res.writeHead(206,{...headers,'Content-Length':last-first+1,
+          'Content-Range':'bytes '+first+'-'+last+'/'+bytes.length});
+        res.end(bytes.subarray(first, last+1));
+        return;
+      }
+      res.writeHead(200,headers);
       res.end(bytes);
     });
   });
@@ -126,8 +138,23 @@ async function run(browser,slug) {
         assert.deepEqual(await page.locator('ol a').evaluateAll(items=>items.map(a=>a.dataset.slug)),slugs);
         await page.locator('ol a').first().focus();await page.keyboard.press('ArrowUp');assert((await page.locator('#open').getAttribute('href')).includes('/csis/'));
         await click('#next');assert((await page.locator('#open').getAttribute('href')).includes('/h1/'));
+        const timing = require('./timing.json');
+        // A user can inspect the frame with reduced motion on, even before pressing Play.
+        await page.locator('#scrub').focus();
+        await page.keyboard.press('End');
+        await page.waitForFunction(({fps,frames}) => {
+          const v = document.querySelector('video');
+          return !v.seeking && v.paused && v.readyState >= 2 && Math.floor(v.currentTime * fps) === frames - 1;
+        }, timing.h1, {timeout:12000});
+        await page.keyboard.press('ArrowLeft');
+        await page.waitForFunction(({fps,frames}) => {
+          const v = document.querySelector('video');
+          return !v.seeking && v.paused && Math.floor(v.currentTime * fps) === frames - 2;
+        }, timing.h1);
+        await page.keyboard.press('Home');
         await click('#toggle');
         for(const id of slugs){
+          assert.equal(await page.locator('#scrub').getAttribute('max'),String(timing[id].frames-1));
           await page.waitForFunction(k=>{const v=document.querySelector('video');return v.currentSrc.includes('/'+k+'.mp4')&&v.currentTime>0&&!v.paused;},id,{timeout:12000});
           assert((await page.locator('#open').getAttribute('href')).includes(linkPart(id)));
           if(id!==slugs.at(-1))await click('#next');

@@ -2,6 +2,8 @@
 
 [Interactive gallery](https://jim4226.github.io/jim4226/) · [About me](README.md) · [Lab work](https://jaronm.com/research) · [Robotics](https://jaronm.com/robotics)
 
+[Film sources and cover checks](docs/posters/README.md) explain the simulation, data or software test behind each preview.
+
 ## Human movement and imaging
 
 **Finding 40° by feel.** I built a [two-sensor knee brace](https://jaronm.com/work/musculoskeletal#instrument), ran trials, analyzed data and helped write the paper. Thirty adults carried boxes and pushed or pulled a sled. A higher rate of energy expenditure was associated with a larger loss of knee position sense and less time balancing heel to toe. We measured both outcomes after the task. We did not measure falls on the job. [Lemus et al., PLOS ONE, 2025](https://doi.org/10.1371/journal.pone.0324996) · [My contributions as second author](https://journals.plos.org/plosone/article/authors?id=10.1371/journal.pone.0324996)
@@ -57,7 +59,7 @@ The Atlas uses separate cohorts for ECG, MRI and CT. Each modality has its own q
 
 **About the animated knee on my profile.** The two stops on the brace were 40° and 70°. I animated the return to exactly 40° to illustrate the target. Each volunteer had to find that angle by feel. The motion here is an illustration, and its timing is scripted.
 
-I rendered the right femur, tibia and fibula in Blender using [OpenSim gait2392](https://github.com/opensim-org/opensim-models) by Delp et al. (1990), with Anderson and Pandy (1999, 2001), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). I used the [adapted meshes from my site](https://jaronm.com/projects/movement/skeleton/README.txt), smoothed the surfaces, applied the model’s flexion-dependent tibial translations and added an angle scale. The profile also shows a [reference walk](research/h1/) and a [CT segmentation](research/atlas/).
+I rendered the right femur, tibia and fibula in Blender using [OpenSim gait2392](https://github.com/opensim-org/opensim-models) by Delp et al. (1990), with Anderson and Pandy (1999, 2001), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). I used the [adapted meshes from my site](https://jaronm.com/projects/movement/skeleton/README.txt), smoothed the surfaces, applied the model’s flexion-dependent tibial translations and added an angle scale. The profile also shows a [simulated H1 walk](research/h1/) and a [CT segmentation](research/atlas/).
 
 I use Claude and Codex to help implement, test and document projects. The research artifacts linked above distinguish analysis, recorded results, synthetic inputs and future work. The gallery itself is static. Open [docs/index.html](docs/index.html) locally or serve the `docs` folder. The app needs no tokens, cameras, model downloads or accounts. The posters are clips of the interactive pages. Font licenses accompany the files.
 

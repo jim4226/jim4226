@@ -1,0 +1,42 @@
+{
+  "h1": {
+    "frames": 200,
+    "fps": 25,
+    "poster": 134
+  },
+  "weight-hive": {
+    "frames": 168,
+    "fps": 24,
+    "poster": 92
+  },
+  "biomech-teleop": {
+    "frames": 175,
+    "fps": 25,
+    "poster": 94
+  },
+  "bench": {
+    "frames": 168,
+    "fps": 24,
+    "poster": 15
+  },
+  "humanvector": {
+    "frames": 175,
+    "fps": 25,
+    "poster": 100
+  },
+  "atlas": {
+    "frames": 168,
+    "fps": 24,
+    "poster": 44
+  },
+  "workspace-brain": {
+    "frames": 168,
+    "fps": 24,
+    "poster": 127
+  },
+  "csis": {
+    "frames": 168,
+    "fps": 24,
+    "poster": 112
+  }
+}

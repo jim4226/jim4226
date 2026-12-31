@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://jim4226.github.io/jim4226/cover.png">
 <link rel="canonical" href="https://jim4226.github.io/jim4226/">
 <meta property="og:url" content="https://jim4226.github.io/jim4226/"><meta name="twitter:card" content="summary_large_image">
-<meta property="og:image:alt" content="Jaron Mohammed’s humanoid walk, knee flexion illustration and anatomy atlas">
+<meta property="og:image:alt" content="Jaron Mohammed’s simulated H1 walk, knee tracker and aorta reconstruction">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="index.css">
 <script defer src="index.js"></script>
 </head>
@@ -41,9 +41,9 @@
   <section class="project" aria-label="Selected project">
     <div class="case">
       <div class="paper">
-        <div class="band"><span id="serial">01 / 08</span><span id="type">Simulation replay</span><span class="barcode"></span></div>
-        <a href="h1/index.html" id="preview" tabindex="-1" aria-labelledby="question">
-          <img id="poster" width="800" height="560" src="posters/h1.webp" alt="">
+        <div class="band"><span id="serial">01 / 08</span><span id="type">MuJoCo simulation</span><span class="barcode"></span></div>
+        <a href="h1/index.html" id="preview" tabindex="-1" aria-labelledby="question" aria-describedby="run-note">
+          <img id="poster" decoding="async" width="1000" height="700" src="posters/h1.webp" alt="">
           <video muted playsinline loop preload="none" aria-hidden="true"></video>
         </a>
         <div class="caption" aria-live="polite" aria-atomic="true">
@@ -56,9 +56,10 @@
       <button id="previous" aria-label="Preview previous project">←</button>
       <button id="toggle" aria-label="Pause preview"><span>Ⅱ</span> Pause</button>
       <button id="next" aria-label="Preview next project">→</button>
-      <div id="scrub" aria-hidden="true"><b></b></div>
+      <input id="scrub" type="range" min="0" max="199" value="0" step="1" aria-label="Preview frame" title="Drag or use arrow keys to pause and step through frames">
       <a id="source" href="https://github.com/jim4226/jim4226/tree/main/research/h1">Source ↗</a>
     </div>
+    <p id="run-note">An H1 controller follows a walk held out of training. The counter measures the simulated pelvis’s forward travel.</p>
   </section>
  </div>
 </main>
