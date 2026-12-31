@@ -1,0 +1,59 @@
+skeleton.glb
+============
+
+The skeleton drawn on this site, wherever it or one of its limbs appears (the opening
+pictures, the project panels, the pictures of the plan on the application pages, and
+the movement, balance and workplace-safety pages).
+Built by scripts/movement/build_skeleton.py from two models in the OpenSim model
+repository (https://github.com/opensim-org/opensim-models):
+
+  gait2392   pelvis, legs, feet, spine, rib cage, skull
+             Delp S.L., Loan J.P., Hoy M.G., Zajac F.E., Topp E.L., Rosen J.M.,
+             Thelen D.G., Anderson F.C., Seth A.
+             Delp et al., IEEE Trans. Biomed. Eng. 37:757-767, 1990.
+             Torso and anthropometry after Anderson and Pandy (1999, 2001).
+
+  arm26      clavicle, scapula, humerus, forearm and hand
+             The OpenSim Development Team (Reinbolt J., Seth A., Habib A., Hamner S.),
+             adapted from a model originally created by Kate Holzbaur.
+
+License: both model files state "Creative Commons (CCBY 3.0). You are free to
+distribute, remix, tweak, and build upon this work, even commercially, as long as
+you credit us for the original creation."
+http://creativecommons.org/licenses/by/3.0/
+
+Changes made here: polygons triangulated, duplicate vertices welded, face winding
+made consistent, coarse long bones smoothed by one Loop subdivision, dense bones
+(hand, spine, skull, feet) simplified to a triangle budget, the right arm mirrored
+to make a left arm, each body's bones merged into one mesh, and the arm attached
+to the gait model's torso by the offset between the two models' copies of the same
+rib cage. Joint centers and axes are read from the model files unchanged
+(src/components/three/skeleton/rig.json). For one picture of a plan (a knee model
+being fit, drawn), the right femur and tibia are also simplified to a coarse wire
+mesh of about 360 triangles each, pushed 1.5 mm out along the surface
+(knee-mesh.json, made by scripts/movement/knee_mesh_edges.mjs).
+
+The motion is not OpenSim output: the joints are posed in the browser, from
+normative gait curves (Perry and Burnfield 2010; Winter 2009), from joint angles
+measured in a recorded lift (the workplace-safety page), from a recorded walk
+(below), or by hand (the arms, trunk and lifts of the balance page, the leg that
+carries the knee instrument, the arms that carry the box in the opening pictures,
+the lifts in the opening pictures and in the pictures of the plan, and the crossing
+of a doorstep in the pictures of one plan and its video: the legs keyframed, the
+arms swinging against them by a rule, the pelvis level). Beyond the gait curves,
+what a walk posed from them shows is illustrative, of textbook size, not data: the
+arm swing, with a slight constant bend at the elbows and in the trunk, in every such
+walk; and the pelvis rotation and list and the trunk's counter-turn in the walks
+that are not held to the sagittal plane.
+
+The recorded walk: where a page credits recorded walks to the CMU Graphics Lab
+Motion Capture Database (the pictures of one plan and its video), two skeletons
+replay one walk from it in step, subject 35, trial 01, converted to joint angles
+(/robots/mocap/cmu-mocap.json). The trial's own angles drive them, unclamped: the
+hip, knee and ankle on both sides, the shoulder and elbow flexion, and the trunk's
+twist against the pelvis. The rest is held: the pelvis level and facing ahead, the
+legs' frontal and transverse rotations neutral, the trunk neither bent forward nor
+back, and the figure walking in place; the toes lie flat in stance, each foot timed
+from its own heel strikes in the trial. The database's acknowledgement is given on
+that page, as the database asks, and in /robots/mocap/README.txt beside the
+converted trials.
