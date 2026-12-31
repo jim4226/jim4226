@@ -55,6 +55,10 @@ The Atlas uses separate cohorts for ECG, MRI and CT. Each modality has its own q
 
 ## Reproduce the gallery
 
+**About the animated knee on my profile.** The two stops on the brace were 40° and 70°. I animated the return to exactly 40° to illustrate the target. Each volunteer had to find that angle by feel. The motion here is an illustration, and its timing is scripted.
+
+I rendered the right femur, tibia and fibula in Blender using [OpenSim gait2392](https://github.com/opensim-org/opensim-models) by Delp et al. (1990), with Anderson and Pandy (1999, 2001), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). I used the [adapted meshes from my site](https://jaronm.com/projects/movement/skeleton/README.txt), smoothed the surfaces, applied the model’s flexion-dependent tibial translations and added an angle scale. The profile also shows a [reference walk](research/h1/) and a [CT segmentation](research/atlas/).
+
 I use Claude and Codex to help implement, test and document projects. The research artifacts linked above distinguish analysis, recorded results, synthetic inputs and future work. The gallery itself is static. Open [docs/index.html](docs/index.html) locally or serve the `docs` folder. The app needs no tokens, cameras, model downloads or accounts. The posters are clips of the interactive pages. Font licenses accompany the files.
 
 ```sh

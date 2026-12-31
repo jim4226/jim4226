@@ -6,7 +6,7 @@ On the bench, the [elbow exosuit I built](https://jaronm.com/robotics#machines) 
 
 **[Try eight interactive experiments ↗](https://jim4226.github.io/jim4226/)** · [Robotics](https://jaronm.com/robotics) · [Papers and methods](RESEARCH.md) · [Portfolio](https://jaronm.com/) · [Email](mailto:jim4226@miami.edu)
 
-<a href="https://jim4226.github.io/jim4226/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/jim4226/jim4226/main/assets/experiments.png"><img width="910" src="assets/experiments.gif" alt="Open my experiments. A humanoid follows a human reference walk, a shared model edit changes earlier answers, and an anatomical point cloud separates into regions."></picture></a>
+<p align="center"><a href="https://jim4226.github.io/jim4226/h1/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/jim4226/jim4226/main/assets/walk-loop.png"><img width="32%" src="assets/walk-loop.gif" alt="Replay a reference walk on a simulated H1 humanoid."></picture></a> <a href="https://jaronm.com/work/musculoskeletal#instrument"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/jim4226/jim4226/main/assets/knee-loop.png"><img width="32%" src="assets/knee-loop.gif" alt="Open the two-sensor brace study. This animated knee illustrates the 40° and 70° positions."></picture></a> <a href="https://jim4226.github.io/jim4226/atlas/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/jim4226/jim4226/main/assets/atlas-loop.png"><img width="32%" src="assets/atlas-loop.gif" alt="Separate the anatomical structures of one CT in the atlas."></picture></a></p>
 
 ## Three places to start
 
