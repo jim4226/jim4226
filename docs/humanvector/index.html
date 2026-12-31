@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf4e6">
+  <meta name="description" content="A visual research note on four ECG age clocks and one prespecified test of mortality in 74,715 records, by Jaron Mohammed.">
+  <title>One heartbeat, four clocks | HumanVector · Jaron Mohammed</title>
+  <link rel="stylesheet" href="print.css">
+  <script src="../nav.js" defer></script>
+  <script src="pulse.js" defer></script>
+<link rel="canonical" href="https://jim4226.github.io/jim4226/humanvector/">
+<meta property="og:url" content="https://jim4226.github.io/jim4226/humanvector/">
+<meta property="og:title" content="HumanVector · Jaron Mohammed">
+<meta property="og:description" content="Do four estimates of ECG age tell us more than one? Explore the result in 74,715 complete cases.">
+<meta property="og:image" content="https://jim4226.github.io/jim4226/posters/humanvector.jpg">
+<meta property="og:image:alt" content="One heartbeat, four clocks.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <lab-nav></lab-nav>
+  <main>
+    <header class="imprint">
+      <div class="brand">
+        <svg fill="none" width="43" height="28" viewBox="0 0 50 32" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M1 18h6q4-9 8 0h4l3 4 4-20 4 27 3-11h3q4-14 10 0h3"/>
+        </svg>
+        HumanVector
+      </div>
+      <p>Research note <i>by</i> Jaron Mohammed</p>
+      <a href="https://github.com/jim4226/humanvector-ecg-age-clocks">Source code ↗</a>
+    </header>
+    <section class="cover" aria-labelledby="title">
+      <h1 id="title">One heartbeat.<br><em>Four clocks.</em></h1>
+      <div class="abstract">
+        <p>I trained four models to estimate age, each from a different part of an electrocardiogram. Would knowing <i>how much they disagree</i> help predict mortality?</p>
+        <a href="#results">See the result in 74,715 records <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="plate" aria-labelledby="beat-title">
+      <div class="caption">
+        <h2 id="beat-title"><span>Fig. I</span> Anatomy of the experiment</h2>
+        <button id="play" type="button"><svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
+          <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"/><path class="play" d="M3 1l11 7L3 15z"/></svg>
+          <span>Pause trace</span></button>
+      </div>
+      <div class="sheet">
+        <div class="ecg">
+          <div id="tint" aria-hidden="true"></div>
+          <svg id="art" viewBox="0 0 1200 260" preserveAspectRatio="none" role="img" aria-label="Illustrated single heartbeat. The trace rises gently at P, pauses at AV, peaks in QRS and rounds off in ST-T. Select a section to study it.">
+            <defs>
+              <path id="beat" d="M0 164 C21 164 34 163 55 164 C75 165 92 164 105 164 C154 164 158 110 204 110 C242 110 255 164 301 164 C332 164 348 165 370 164 C397 163 424 164 452 164 C470 164 477 188 492 188 C510 188 533 39 547 24 C560 18 579 228 594 228 C607 228 619 164 656 164 C694 164 733 162 766 163 C825 163 842 80 930 80 C1008 80 1005 164 1103 164 C1136 164 1164 163 1200 164"/>
+              <clipPath id="stroke-boundary"><rect id="cover" width="547" height="260"/></clipPath>
+            </defs>
+            <use href="#beat" class="future" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+            <use href="#beat" class="record" fill="none" stroke-width="3.2" stroke-linejoin="round" clip-path="url(#stroke-boundary)"/>
+          </svg>
+          <div aria-hidden="true" class="locator" id="locator"><div class="nib"></div></div>
+          <div class="segments" aria-hidden="true">
+            <span style="left:8.75%"></span><span style="left:25.0833%"></span>
+            <span style="left:37.6667%"></span><span style="left:54.6667%"></span>
+            <span style="left:91.9167%"></span>
+          </div>
+          <div class="tracelegend" aria-hidden="true"><span>P</span><span>AV</span><span>QRS</span><span>ST-T</span></div>
+        </div>
+        <div class="phasebuttons" aria-label="Inspect the four ECG phases">
+          <button type="button" data-phase="0" aria-pressed="false"><span>P</span> <small>Atrial activation</small></button>
+          <button type="button" data-phase="1" aria-pressed="false"><span>AV</span> <small>Conduction</small></button>
+          <button type="button" data-phase="2" aria-pressed="true"><span>QRS</span> <small>Ventricular activation</small></button>
+          <button type="button" data-phase="3" aria-pressed="false"><span>ST-T</span> <small>Electrical recovery</small></button>
+        </div>
+      </div>
+      <div class="keyline">
+        <p id="phaseNote"><strong>QRS.</strong> This model sees the sharp deflection as the ventricles activate.</p>
+        <p>Choose a phase to hold it still. The drawing is illustrative and time is stretched.</p>
+      </div>
+      <noscript>The diagram is illustrative. The complete study result appears below and in the <a href="https://github.com/jim4226/humanvector-ecg-age-clocks">source repository</a>.</noscript>
+    </section>
+
+    <section class="results" id="results" aria-labelledby="finding">
+      <div class="tag"><span>Fig. II</span> The prespecified test</div>
+      <div class="columns">
+        <h2 id="finding">The clocks disagreed.<br><em>The test was null.</em></h2>
+        <div class="copy">
+          <p>In the CODE-15% cohort, disagreement added no detectable information about mortality once the model already knew age, sex, what the four clocks shared and an age estimate from the entire ECG.</p>
+          <p>I fixed the test before looking at the outcomes. The primary result was <strong>null</strong> (likelihood-ratio <i>p</i> = 0.478).</p>
+        </div>
+      </div>
+      <dl class="counts">
+        <div><dt>Complete records</dt><dd>74,715</dd></div>
+        <div><dt>Deaths</dt><dd>2,583</dd></div>
+        <div><dt>Median follow-up</dt><dd>3.42 <i>years</i></dd></div>
+      </dl>
+      <div class="investigate">
+        <div class="eyebrow">Read the confidence interval</div>
+        <h3>How large a difference fits the data?</h3>
+        <p>Choose a hazard ratio to compare with the study’s 95% confidence interval. A ratio of 1 means no change in hazard for a one-standard-deviation increase in disagreement.</p>
+        <div class="chart">
+          <div class="ticks" aria-hidden="true"></div>
+          <div class="base" aria-hidden="true"><b>1.00</b></div>
+          <div class="interval" aria-hidden="true"><b>0.983</b><b>1.039</b></div>
+          <div class="dot" aria-hidden="true"><span>1.010</span></div>
+          <div class="selector" id="cursor" aria-hidden="true"></div>
+          <label for="hr" class="sr">Compare a hazard ratio with the fixed 95 percent confidence interval</label>
+          <input type="range" id="hr" min="0.9600" max="1.0700" step="0.0001" value="1.0000">
+        </div>
+        <div class="chartkey"><span><i></i>Estimate</span><span><i></i>95% confidence interval</span><span><i></i>Selected ratio</span></div>
+        <div class="options" aria-label="Compare reference values">
+          <button type="button" data-value="1" aria-pressed="true">No change</button>
+          <button type="button" data-value="1.0103" aria-pressed="false">Final estimate</button>
+          <button type="button" data-value="1.0495" id="development" aria-pressed="false">Early estimate</button>
+        </div>
+        <div class="verdict" role="status" aria-live="polite">
+          <div><span class="eyebrow">Selected ratio</span><strong id="choice">1.0000</strong></div>
+          <p id="interpret">No change falls inside the interval. The test did not detect an added association. It still leaves room for small effects in either direction.</p>
+        </div>
+        <p class="captiontext">The interval stays fixed at 0.9826 to 1.0387. The slider changes the comparison only. This model compares relative hazards across a cohort. It cannot give a personal probability of dying.</p>
+      </div>
+    </section>
+
+    <section class="method" aria-labelledby="method">
+      <p class="tag"><span>Notes</span> Methods &amp; limits</p>
+      <h2 id="method">What the test leaves open.</h2>
+      <div class="essays">
+        <article><h3>One test, held back</h3><p>I trained the four clocks on PTB-XL and tested the question in a separate cohort. I compared each estimate with the person’s age. I standardized those gaps and measured their spread, accounting for correlations. That score keeps the size of the disagreement and loses its direction.</p></article>
+        <article><h3>What I’d test next</h3><p>Suppose one clock reads older and another younger. Does it matter which clock changed? I explored that in a separate <a href="https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/CLAIM_TO_ARTIFACT_LEDGER.md#dofetilide-permutation-results">drug study</a>. The analysis was exploratory. The mortality result stands.</p></article>
+        <article><h3>What is public</h3><p>You can <a href="https://github.com/jim4226/humanvector-ecg-age-clocks/blob/feat/verify-ecg-inference/scripts/audit_ecg.py">check the arithmetic</a> with just Python. The script recalculates the <i>p</i>-value from the published numbers and applies the original decision rule. Fitting the model again would require access to the patient records.</p></article>
+      </div>
+      <div class="endnote">
+        <p>I designed the study, built the software and wrote the hackathon manuscript. <a href="https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/CLAUDE_SCIENCE_METHODS.md">Claude helped</a> with hypotheses, code, analysis and review. I take responsibility for the claims.</p>
+        <p>Research only. No patient tracing or clinical assessment appears here. This is a hackathon research project.</p>
+      </div>
+    </section>
+    <footer>
+      <a href="https://github.com/jim4226/humanvector-ecg-age-clocks/blob/2214dcd86e156cc754d4cd77a3b36bed73ae1f50/electrical-body-clock/results/act1_ecg/reveal/reveal_result.json">Released results ↗</a>
+      <a href="https://github.com/jim4226/humanvector-ecg-age-clocks/blob/main/electrical-body-clock/results/act1_ecg/reveal/CODE_CONFIRMATORY_RESULT.md">Test record ↗</a>
+      <a href="https://jim4226.github.io/papers/from-clocks-to-coordinates-full-paper.pdf">Manuscript ↗</a>
+      <a href="https://jaronm.com/work/humanvector">Project notes ↗</a>
+      <a href="https://jim4226.github.io/">Explore the Atlas ↗</a>
+    </footer>
+  </main>
+</body>
+</html>

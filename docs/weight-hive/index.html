@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0c11">
+<meta name="description" content="Replay a language model’s decision to share a weight update, then test how many private edits are worth keeping. A Weight Hive experiment by Jaron Mohammed.">
+<title>Weight Hive · Who gets the edit?</title>
+<script src="../nav.js" defer></script>
+<style>
+:root {
+  --ink:#f8f4e9; --muted:#b9b6be; --dim:#a59ea9;
+  --gold:#ffc268; --sun:#ffe1a5; --positive:#84ebcf; --negative:#ff8a78;
+  --line:#ffffff24; --bg:#0d0c11;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;
+  --sans:Inter,'Segoe UI',Arial,sans-serif;
+  --serif:Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg);color:var(--ink)}
+body{margin:0;font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.52;min-width:0}
+lab-nav{display:block;min-height:48px}
+main{overflow:clip;background:radial-gradient(ellipse at 77% 10%,#2c201627,transparent 41%)}
+.hive-wrap{max-width:1510px;margin-inline:auto;padding-inline:clamp(22px,5.1vw,88px)}
+h1,h2,p,figure,dl,dd{margin:0}
+button,input{font:inherit}
+button,a{touch-action:manipulation}
+button{appearance:none;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:#ffffff66}
+a:hover{color:var(--sun);text-decoration-color:currentColor}
+:focus-visible{outline:3px solid var(--positive);outline-offset:4px}
+button svg,.out svg{flex:none;display:block}
+.mono,.label{font-family:var(--mono);letter-spacing:.09em;text-transform:uppercase;font-size:12px;line-height:1.4}
+.out{display:inline-flex;gap:8px;align-items:center;text-decoration:none}
+.out svg{width:15px;height:15px}
+header.hive-head,.brand,.top-meta,.hero-tools,.legend,.axis, .mode,.settings,.action,.signal, .results {display:flex;align-items:center}
+.hive-head{justify-content:space-between;gap:20px;height:84px;border-bottom:1px solid var(--line)}
+.brand{font-size:clamp(20px,1.8vw,28px);font-weight:600;letter-spacing:-.036em;gap:11px}
+.brand svg{width:34px;color:var(--gold)}
+.top-meta{gap:28px;font-size:14px}
+.top-meta .muted{color:var(--muted)}
+.hive-hero{display:grid;grid-template-columns:47% 53%;align-items:center;position:relative;isolation:isolate}
+.hive-title{padding:clamp(45px,4vw,70px) 0 48px;position:relative;z-index:1}
+.label{display:flex;align-items:center;color:var(--gold);gap:10px;font-weight:600}
+.label:before{content:"";display:inline-block;width:6px;height:6px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 11px #ffb14166}
+h1{letter-spacing:-.058em;font-weight:510;font-size:clamp(70px,7.4vw,116px);line-height:.96;margin:23px 0 22px}
+h1 em,h2 em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.058em;color:var(--gold)}
+h1 em{display:block;padding-bottom:.07em}
+.lead{color:#ddd9d4;font-size:clamp(17px,1.4vw,21px);line-height:1.48;max-width:455px;letter-spacing:-.012em}
+.router{margin:32px 0 0;max-width:490px}
+.mode{border:1px solid #ffdaa642;padding:5px;gap:4px;border-radius:11px;background:#18151a}
+.mode button,.action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;transition:background .18s ease, color .18s}
+.mode button{border-radius:7px;font-size:15px;flex:1;font-weight:600;color:#dad6d1}
+.mode button:nth-child(2){flex:1.24}
+.mode button:hover{background:#ffffff12}
+.mode button[aria-pressed="true"]{background:var(--gold);color:#291906;box-shadow:0 1px 1px #fff3beaa inset,0 0 18px #ffb34414}
+.mode button svg{width:19px;height:19px}
+#routing{margin-top:14px;min-height:3.3em;color:var(--muted);font-size:15px;line-height:1.52}
+#routing b{color:var(--ink);font-weight:600}
+.hive-visual{width:100%;position:relative;align-self:center;min-width:0;text-align:center}
+.hive-visual:before{content:"";position:absolute;inset:-12%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,#ff91280a 0%,transparent 72%)}
+.hive-visual canvas{width:100%;aspect-ratio:1.12;display:block}
+.hero-tools{position:absolute;right:0;top:5.6%;justify-content:flex-end}
+.pause{font-size:13px;display:flex;align-items:center;gap:6px;min-height:44px;color:var(--muted)}
+.pause span:first-child{display:grid;place-items:center;border:1px solid #ffffff32;border-radius:50%;height:33px;width:33px;background:#161418}
+.pause:hover{color:var(--ink)}
+#motion[data-running="true"] .play,#motion[data-running="false"] .stop{display:none}
+.legend{justify-content:center;gap:clamp(10px,1.8vw,28px);font:12px/1.4 var(--mono);color:var(--muted);padding:0 0 22px;flex-wrap:wrap}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend b{font-size:17px;line-height:1}
+.inc{color:var(--positive)}
+.dec{color:var(--negative)}
+.unch{color:#c3bbdc}
+.lock{color:var(--gold)}
+.results{border-block:1px solid var(--line);display:grid;grid-template-columns:1.07fr repeat(3,1fr);padding:30px 0;align-items:stretch}
+.results>div{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;padding-left:clamp(20px,3.2vw,52px);border-left:1px solid var(--line)}
+.results>div:first-child{border:0;padding:0}
+.results dt{color:var(--muted);font-size:14px}
+.results dd{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.results dd strong{line-height:1.16;font-size:clamp(36px,3.6vw,58px);letter-spacing:-.06em;font-weight:500}
+.results dd strong.zero{color:var(--ink)}
+.results #evidence{font:600 13px/1.6 var(--mono);letter-spacing:.07em;color:var(--gold);text-transform:uppercase}
+.results .caption{display:block;max-width:188px;color:var(--muted);font-size:14px}
+.trace-id{display:flex;gap:12px 24px;align-items:flex-start;justify-content:space-between;padding-top:20px;color:var(--dim);font-size:14px}
+.trace-id p{max-width:760px}
+.trace-id a{flex:none}
+.paper-section{display:grid;grid-template-columns:39% 55%;gap:6%;margin-top:clamp(76px,8vw,135px);align-items:start}
+h2{font-weight:500;line-height:1.04;letter-spacing:-.06em;font-size:clamp(40px,4.25vw,68px);margin:19px 0 22px;text-wrap:balance}
+h2 em{letter-spacing:-.057em}
+.paper-section p{font-size:17px;max-width:48ch;line-height:1.62;color:#c9c5c6}
+.paper-section .footnote,p.footnote{font-size:14px;color:var(--dim);line-height:1.54;margin-top:18px}
+.evidence-block{border-block:1px solid #efc27e40;padding:25px 0 24px;min-width:0}
+.check-rows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:7%}
+.check-rows article{min-width:0}
+.check-rows h3{font-weight:500;letter-spacing:-.03em;line-height:1.25;font-size:21px;margin:0 0 7px}
+.check-rows p{font-size:14px;color:var(--muted);min-height:4.4em;line-height:1.48}
+.signal{gap:12px;font:14px var(--mono);margin:15px 0 0;color:var(--muted);justify-content:space-between}
+.signal small{min-width:45px;font-size:12px}
+.signal span{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;flex:1}
+.signal i{height:24px;background:#323037;border-radius:2px}
+.signal i.filled{background:#beb6ac}
+.signal em{font-style:normal;color:var(--ink);font-size:16px;min-width:21px;text-align:right}
+.check-rows article:first-child .signal:last-of-type i.filled{background:var(--negative)}
+.check-rows article:nth-child(2) .signal:last-of-type i.filled{background:var(--positive)}
+.verdict{display:flex;gap:8px;align-items:center;font-size:17px;font-weight:550;margin-top:16px}
+.check-rows+.footnote{border-top:1px dashed #ffffff30;margin:24px 0 0;padding-top:20px}
+.section-link{display:inline-flex;margin-top:19px;color:var(--gold);font-size:15px;align-items:center;gap:8px}
+.control-row{display:flex;justify-content:space-between;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.control-row button{border:1px solid #ffffff32;padding:10px 14px;border-radius:20px;font-size:14px;min-height:42px}
+.control-row button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#ffb7430c}
+.control-row button:hover{border-color:var(--gold)}
+#budget-out{font-size:31px;letter-spacing:-.05em;color:var(--gold);font-variant-numeric:tabular-nums;margin-right:5px}
+.control-row label{color:var(--muted)}
+input[type="range"]{width:100%;accent-color:var(--gold);display:block;margin:5px 0 9px;height:36px;cursor:ew-resize}
+#chart{width:100%;display:block;height:238px;cursor:crosshair;touch-action:pan-y}
+.legend.chart-key{justify-content:start;gap:16px 25px;padding:10px 0;flex-wrap:wrap;font:14px var(--sans)}
+.chart-key i{width:18px;border-top:2px solid var(--gold)}
+.chart-key span+span i{border-top:2px dashed #c3bbdc}
+.chart-key b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:2px}
+#capacity-report{color:var(--ink);font-size:16px;max-width:100%;margin-top:8px}
+.end{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin:92px 0 0;gap:16px;padding:38px 0 50px;flex-wrap:wrap}
+.end p{font-size:14px;color:var(--muted)}
+.end .links{display:flex;flex-wrap:wrap;gap:18px;font-size:15px}
+@media(min-width:1380px){.hive-visual{max-width:695px;justify-self:end}}
+@media(max-width:1090px){
+ .hive-wrap{padding-inline:4vw}
+ h1{font-size:7.8vw}
+ .mode button{font-size:14px;gap:5px}
+ .hive-title{padding-block:40px}
+ .hive-hero{grid-template-columns:48% 52%}
+ .lead{font-size:17px}
+ .legend{font-size:11px;gap:11px}
+ .hero-tools{top:0}
+ .paper-section{grid-template-columns:37% 59%;gap:4%}
+ .check-rows h3{font-size:18px}
+ .check-rows p{min-height:4.6em}
+ .signal{gap:6px}
+ .signal span{gap:2px}
+}
+@media(max-width:830px){
+ .hive-wrap{padding-inline:clamp(19px,5vw,45px)}
+ .hive-head{height:70px}
+ .hive-hero{display:flex;flex-direction:column}
+ .hive-title{width:100%;padding:35px 0 0}
+ .lead{max-width:520px}
+ .router{max-width:100%;margin-top:24px}
+ #routing{min-height:0}
+ h1{font-size:clamp(61px,11.6vw,89px);margin:15px 0 18px}
+ h1 em{display:inline}
+ .hive-visual{max-width:585px;margin:2px 0 15px}
+ .hive-visual canvas{aspect-ratio:1.13}
+ .hero-tools{top:4px}
+ .results{grid-template-columns:repeat(3,1fr);row-gap:18px;padding:24px 0}
+ .results>div:first-child{grid-column:1/-1;display:flex;flex-direction:row;gap:8px;align-items:baseline;justify-content:flex-start;flex-wrap:wrap}
+ .results>div:nth-child(2){padding:0;border:none}
+ .results .caption{max-width:none}
+ .results dd{flex-direction:column;gap:2px}
+ .results dt{font-size:14px}
+ .paper-section{grid-template-columns:1fr;gap:32px}
+ .paper-section h2{font-size:clamp(43px,8.7vw,62px)}
+ .paper-section p{max-width:65ch}
+ .check-rows p{min-height:3.2em}
+ .trace-id{display:block}
+ .trace-id a{margin-top:12px}
+ .end{margin-top:68px}
+}
+@media(max-width:550px){
+ .hive-head{height:62px}
+ .brand svg{width:29px}
+ .top-meta{gap:15px;font-size:13px}
+ .top-meta .muted{display:none}
+ .hive-title{padding-top:20px}
+ .label{font-size:10px}
+ h1{font-size:clamp(51px,14.5vw,77px);line-height:1.01;margin:12px 0 15px}
+ h1 em{display:block}
+ .lead{font-size:16px}
+ .router{margin-top:15px}
+ .mode{padding:4px}
+ .mode button{font-size:13px}
+ .mode button svg{width:16px;height:16px}
+ #routing{font-size:14px;margin-top:10px}
+ .hive-visual{width:calc(100% + 24px);margin-top:0}
+ .hive-visual canvas{aspect-ratio:1.12}
+ .legend{gap:9px;font-size:11px;letter-spacing:-.012em;padding:3px 0 5px}
+ .legend span{gap:4px}
+ .hero-tools{right:12px}
+ .pause{font-size:0}
+ .results{padding:20px 0;row-gap:12px}
+ .results>div{padding-left:13px}
+ .results>div:first-child{gap:3px 10px}
+ .results dt{font-size:12px}
+ .results dd{font-size:12px}
+ .results dd strong{font-size:34px}
+ .paper-section{margin-top:66px;gap:24px}
+ .paper-section h2{font-size:43px}
+ .paper-section p{font-size:16px}
+ .check-rows{column-gap:19px}
+ .check-rows h3{font-size:17px;min-height:2.5em}
+ .check-rows p{font-size:13px;min-height:6em}
+ .signal{font-size:11px;gap:5px}
+ .signal span{gap:1px}
+ .signal i{height:18px}
+ .signal small{min-width:32px;font-size:10px}
+ .signal em{font-size:13px;min-width:15px}
+ .verdict{font-size:14px}
+ .control-row button{font-size:13px;padding:8px 10px}
+ .control-row label{font-size:14px}
+ .chart-key span{width:100%}
+ .chart-key b{margin-left:auto}
+ .end .links{font-size:14px}
+}
+@media(max-width:360px){
+ .mode button svg{display:none}
+ .legend{font-size:10px}
+ .results>div{padding-left:9px}
+ .results dt{font-size:11px}
+ .results dd{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+/* A failed file falls back to the frozen model. The two layouts use equal storage. */
+#availability .evidence-block{padding-top:20px}
+#unavailable-out{font:normal 29px var(--mono);letter-spacing:-.07em;color:var(--gold);margin-right:8px}
+#availability .control-row label{display:flex;align-items:center;line-height:1.3}
+#availability input{margin-block:6px 14px}
+.bank{display:grid;grid-template-columns:minmax(132px,1fr) 1.2fr 88px;align-items:center;gap:14px;margin:15px 0 0}
+.bank strong{font-size:16px;font-weight:500;letter-spacing:-.02em}
+.bank output{font:21px var(--mono);letter-spacing:-.055em;text-align:right;color:var(--gold)}
+.bank+.bank output{color:#cbc4ec}
+.bank-keys{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:285px}
+.bank-keys i{display:grid;place-items:center;font:14px var(--mono);color:var(--gold);background:#ffc2681a;min-height:30px;aspect-ratio:.92;clip-path:polygon(50% 0%,99% 25%,99% 75%,50% 100%,1% 75%,1% 25%)}
+.bank+.bank i{color:#cbc4ec;background:#c3bbdc20}
+.bank+.bank i:is(:first-child,:last-child){background:#c3bbdcd9;color:#25202f;font-weight:700}
+.bank-scale{width:100%;height:3px;background:#ffffff20;grid-column:1 / -1}
+.bank-scale::after{content:"";display:block;width:var(--score);height:100%;background:var(--gold)}
+.bank+.bank .bank-scale::after{background:#c3bbdc}
+#lead-report{margin-top:19px;font-size:16px;color:var(--ink);max-width:60ch}
+#availability .evidence-block .footnote{margin-top:10px;max-width:70ch}
+@media(max-width:1160px) and (min-width:831px), (max-width:605px) {
+ .bank{grid-template-columns:1fr auto;row-gap:7px}
+ .bank strong{grid-column:1}
+ .bank output{grid-column:2;grid-row:1}
+ .bank-keys{grid-column:1 / -1;min-height:25px;max-width:245px;gap:4px}
+ .bank-keys i{min-height:26px;aspect-ratio:.94}
+}
+</style>
+<link rel="canonical" href="https://jim4226.github.io/jim4226/weight-hive/">
+<meta property="og:url" content="https://jim4226.github.io/jim4226/weight-hive/">
+<meta property="og:title" content="Weight Hive · Jaron Mohammed">
+<meta property="og:description" content="Replay an edit that helped with metaphors and hurt earlier tasks. Then test the cost of a backup.">
+<meta property="og:image" content="https://jim4226.github.io/jim4226/posters/weight-hive.jpg">
+<meta property="og:image:alt" content="Who should inherit a weight edit?">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<lab-nav></lab-nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ne" viewBox="0 0 16 16"><path d="M2.5 13.5 13 3M3 3h10v10" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+</defs></svg>
+<div class="hive-wrap">
+<header class="hive-head">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M20 2 35.6 11v18L20 38 4.4 29V11Z M4.4 11 20 20l15.6-9M20 20v18"/>
+      <path d="m20 2 8 4.6v9.2L20 20.4l-8-4.6V6.6Zm0 18.4-7.8 4.5v8.6m7.8-13.1 7.8 4.5v8.6"/><path d="m20 10.8 8 4.6-8 4.6-8-4.6Z" fill="currentColor"/>
+    </svg>Weight Hive
+  </div>
+  <div class="top-meta"><span class="muted">Jaron Mohammed</span>
+    <a class="out" href="https://github.com/jim4226/weight-hive/tree/main/paper">Preprint<svg aria-hidden="true"><use href="#ne"/></svg></a>
+    <a class="out" href="https://github.com/jim4226/weight-hive">Code<svg aria-hidden="true"><use href="#ne"/></svg></a>
+  </div>
+</header>
+<section class="hive-hero" aria-labelledby="title">
+  <div class="hive-title">
+    <div class="label">Weight editing · Interactive replay</div>
+    <h1 id="title">One edit. <em>Who gets it?</em></h1>
+    <p class="lead">One update helps a model spot metaphors. Should its other tasks use the new weights too?</p>
+    <div class="router">
+      <div class="mode" role="group" aria-label="Choose where the weight edit goes">
+        <button type="button" data-mode="share" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.5 10.5 7-4m-7 7 7 4"/></svg>Share</button>
+        <button type="button" data-mode="private" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M17 4V3H4a1 1 0 0 0-1 1v13h1m10-6v6m-3-3h6"/></svg>Specialize</button>
+        <button type="button" data-mode="keep" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4v7h7m-7 0a9 9 0 1 1 2 7M12 7v6l4 2"/></svg>Skip</button>
+      </div>
+      <p id="routing" aria-live="polite" aria-atomic="true"><b>Qwen voted to share.</b> Sharing gains four correct answers on metaphors and costs nine on earlier tasks. Two private copies stay isolated.</p>
+    </div>
+  </div>
+  <figure class="hive-visual">
+    <canvas id="hive" width="700" height="625" role="img" aria-label="Thirteen earlier tasks surround a shared model. After the edit, seven score lower, three score higher, one ties, and two use protected copies."></canvas>
+    <div class="hero-tools"><button class="pause" id="motion" type="button" data-running="true" aria-label="Pause animation"><span>
+      <svg viewBox="0 0 18 18" width="15" height="15" fill="currentColor" aria-hidden="true"><path class="stop" d="M4 3h3.5v12H4zm6.5 0H14v12h-3.5z"/><path class="play" d="M5 2.5 15 9 5 15.5Z"/></svg>
+    </span><span id="pause-text">Pause</span></button></div>
+    <figcaption class="legend" aria-label="Earlier tasks by change in correct answers">
+      <span><b class="dec">−</b><span id="lost">7 worse</span></span><span><b class="inc">+</b><span id="won">3 better</span></span><span><b class="unch">=</b><span id="tied">1 tied</span></span><span><b class="lock">⬡</b>2 protected</span>
+    </figcaption>
+  </figure>
+</section>
+<dl class="results" aria-label="Changes in held-out correct answers">
+  <div><dt id="evidence">Held-out answers</dt><dd class="caption">Change from the original model at this step</dd></div>
+  <div><dt>Metaphors</dt><dd><strong class="inc" id="new-count">+4</strong><span id="new-score">39 / 48 correct</span></dd></div>
+  <div><dt>Earlier tasks</dt><dd><strong class="dec" id="old-count">−9</strong><span>528 questions</span></dd></div>
+  <div><dt>Unseen tasks</dt><dd><strong class="dec" id="newer-count">−6</strong><span>336 questions</span></dd></div>
+</dl>
+<div class="trace-id">
+  <p id="trace-note">Qwen2.5-1.5B · History 2, proposal 14. The earlier score covers the 11 tasks using the shared model. The seven unseen tasks are a separate test. The animation groups tasks by outcome.</p>
+  <a class="out" href="https://github.com/jim4226/weight-hive/blob/main/docs/check-exposure.md">Inspect this decision<svg aria-hidden="true"><use href="#ne"/></svg></a>
+</div>
+<section class="paper-section" aria-labelledby="sixteen">
+  <div>
+    <div class="label">01 &nbsp; The safety check</div>
+    <h2 id="sixteen">Sixteen questions. <em>Opposite calls.</em></h2>
+    <p>Before accepting a shared edit, I checked whether it hurt earlier tasks. The model had to answer at least as many practice questions correctly as before. Which questions I picked changed the decision.</p>
+    <a class="section-link" href="https://github.com/jim4226/weight-hive/blob/main/replaycheck/PROTOCOL.md">Read the test plan ↗</a>
+  </div>
+  <div class="evidence-block">
+    <div class="check-rows">
+      <article>
+        <h3>Sample all tasks</h3><p>One answer came from a specialist the edit couldn’t affect.</p>
+        <div class="signal" data-value="11"><small>Before</small><span aria-hidden="true"></span><em>11</em></div>
+        <div class="signal" data-value="10"><small>After</small><span aria-hidden="true"></span><em>10</em></div>
+        <div class="verdict dec">−1 &nbsp; Skip the edit</div>
+      </article>
+      <article>
+        <h3>Check exposed tasks</h3><p>All sixteen came from tasks still using shared weights.</p>
+        <div class="signal" data-value="8"><small>Before</small><span aria-hidden="true"></span><em>8</em></div>
+        <div class="signal" data-value="9"><small>After</small><span aria-hidden="true"></span><em>9</em></div>
+        <div class="verdict inc">+1 &nbsp; Share it</div>
+      </article>
+    </div>
+    <p class="footnote">Across 37 task families, focusing on exposed tasks did not reliably prevent forgetting. For Qwen2.5-1.5B the estimated benefit was 0.06 percentage points, with a 95% interval from −0.13 to +0.25 across orders.</p>
+  </div>
+</section>
+<section class="paper-section" aria-labelledby="copies">
+  <div>
+    <div class="label">02 &nbsp; Specialist storage</div>
+    <h2 id="copies">What’s a copy <em>worth?</em></h2>
+    <p>In a separate experiment I froze the base model. Each task could keep a small correction. With limited space, would you save the biggest practice gains or pick at random?</p>
+    <p class="footnote">Try eight slots, then swap the answer letters. The questions and weights stay fixed. The system already knows which task to look up.</p>
+    <a class="section-link" href="https://github.com/jim4226/weight-hive/blob/main/results/replaycheck/references.json">Inspect all 31 budgets ↗</a>
+  </div>
+  <div class="evidence-block">
+    <div class="control-row">
+      <label for="budget"><output id="budget-out" for="budget">8</output> of 30 slots</label>
+      <button type="button" id="flip" aria-pressed="false">Swap A and B</button>
+    </div>
+    <input id="budget" type="range" min="0" max="30" step="1" value="8">
+    <canvas id="chart" width="630" height="235" role="img" aria-label="Accuracy on practiced tasks at each storage budget"></canvas>
+    <div class="legend chart-key">
+      <span><i></i>Largest practice gains <b id="ranked">60.00%</b></span>
+      <span><i></i>Random selection <b id="uniform">57.89%</b></span>
+    </div>
+    <p id="capacity-report" role="status">With eight slots, ranking helps by 2.11 percentage points.</p>
+    <p class="footnote">Mean accuracy on held-out questions from practiced tasks. Random selection is the expected score over equally likely subsets of the same size.</p>
+  </div>
+</section>
+<section class="paper-section" id="availability" aria-labelledby="backup-title">
+  <div>
+    <div class="label">03 &nbsp; Storage stress test</div>
+    <h2 id="backup-title">Eight tasks <em>or a backup?</em></h2>
+    <p>In the eighth slot I can cover one more task or back up the specialist with the biggest practice gain. If a file goes missing and there’s no backup, the frozen model steps in.</p>
+    <p class="footnote">This is a post hoc simulation on 296 Qwen2.5-1.5B histories. In each run, all files are available or one is lost at random. The task ID stays known.</p>
+    <a class="section-link" href="https://github.com/jim4226/weight-hive/blob/feat/specialist-availability/replaycheck/OUTAGES.md">Reproduce this branch experiment ↗</a>
+  </div>
+  <div class="evidence-block">
+    <div class="control-row">
+      <label for="unavailable"><output aria-live="off" id="unavailable-out" for="unavailable">0%</output> chance of one missing file</label>
+      <button id="toggle-outage" type="button">Lose one file</button>
+    </div>
+    <input id="unavailable" aria-label="Chance of one missing file" type="range" min="0" max="100" step="1" value="0" aria-describedby="bank-axis">
+    <p class="footnote" id="bank-axis">Chance of beating the frozen model under both answer mappings</p>
+    <div class="bank">
+      <strong id="bank-unique">Eight specialists</strong>
+      <span class="bank-keys" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></span>
+      <output aria-live="off" id="unique-score" for="unavailable" aria-labelledby="bank-unique">86.49%</output>
+      <span class="bank-scale" aria-hidden="true" style="--score:86.49%"></span>
+    </div>
+    <div class="bank">
+      <strong id="bank-mirror">Seven + backup</strong>
+      <span class="bank-keys" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>1</i></span>
+      <output aria-live="off" id="mirror-score" for="unavailable" aria-labelledby="bank-mirror">76.69%</output>
+      <span class="bank-scale" aria-hidden="true" style="--score:76.69%"></span>
+    </div>
+    <p id="lead-report" role="status">Eight specialists lead by 9.80 percentage points.</p>
+    <p class="footnote">The layouts tie near 75.8% in this replay. I haven’t measured how often real files go missing.</p>
+  </div>
+</section>
+<footer class="end">
+  <p>Jaron Mohammed · Independent research · December 2026<br>AI-assisted preprint, version 2. Recorded results, no live inference.</p>
+  <div class="links"><a href="https://jaronm.com/code">More research code ↗</a><a href="https://github.com/jim4226/weight-hive/blob/main/paper/weight-hive.pdf">Paper ↗</a><a href="https://github.com/jim4226/weight-hive/tree/main/replaycheck#inspect-the-evidence">Reproduce ↗</a><a href="https://github.com/jim4226/weight-hive">Source ↗</a></div>
+</footer>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+const graph=$('hive'), c=graph.getContext('2d');
+const PI=Math.PI, TAU=PI*2, cx=350,cy=331;
+let mode='share', run=!media.matches, t=0, start=-10, active=true, frame=0, last=0;
+const routeText={
+  share:['Qwen voted to share.','Sharing gains four correct answers on metaphors and costs nine on earlier tasks. Two private copies stay isolated.'],
+  private:['One specialist.','Save the edit for metaphors alone. That costs one extra update and requires a known task ID. Earlier answers stay the same.'],
+  keep:['Keep the old model.','Drop this update. No new storage, no change to earlier answers, and no gain on metaphors.']
+};
+const routeNote={
+  share:'Qwen2.5-1.5B · History 2, proposal 14. The earlier score covers 11 tasks using the shared model. Seven unseen tasks form a separate test. The animation groups tasks by outcome.',
+  private:'What-if calculation for this decision only. Use the recorded edited score for metaphors and the original scores everywhere else. This is an inferred split, not a separate model run.',
+  keep:'Baseline for this decision. Qwen2.5-1.5B got 35 of 48 metaphor questions right before the update. Skipping keeps every answer unchanged.'
+};
+const colors={lost:'#ff896d',won:'#70ebc7',tied:'#c6c0db',lock:'#ffc364',new:'#ffcb67'};
+const nodes=['new','lost','lost','won','lock','lost','won','lost','tied','lost','lock','lost','won','lost'].map((kind,i)=>{
+  const a=TAU*i/14-PI/2;
+  return {kind,i,a, x:cx+Math.cos(a)*276,y:cy+Math.sin(a)*231};
+});
+const radius=34;
+function scaled(canvas,w,h){
+  const ratio=Math.min(2.2,window.devicePixelRatio||1),r=canvas.getBoundingClientRect();
+  canvas.width=Math.round(r.width*ratio);
+  canvas.height=Math.round(r.height*ratio);
+  const context=canvas.getContext('2d'),scale=Math.min(canvas.width/w,canvas.height/h);
+  context.setTransform(scale,0,0,scale,(canvas.width-w*scale)/2,(canvas.height-h*scale)/2);
+}
+function line(x1,y1,x2,y2,col,w=1){
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=col;c.lineWidth=w;c.stroke();
+}
+function dot(x,y,r,col){
+  c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
+}
+function hex(x,y,r,a=0){
+  c.beginPath();
+  for(let i=0;i<6;i++){
+    const off=i*PI/3+a;
+    c.lineTo(x+r*Math.cos(off),y+r*Math.sin(off));
+  }
+  c.closePath();
+}
+function ellipse(rx,ry,stroke,width=1){
+  c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,TAU);c.strokeStyle=stroke;c.lineWidth=width;c.stroke();
+}
+function print(x,y,s,size,color,weight='500'){
+  c.fillStyle=color;c.font=weight+' '+size+'px Consolas,ui-monospace,monospace';
+  c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y);
+}
+function glow(x,y,r,col,alpha){
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,col+alpha);g.addColorStop(1,col+'00');
+  dot(x,y,r,g);
+}
+// Three rings of cells around a hexagonal core, with one pulse per incoming edit.
+const core=[];
+for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){
+  const q=Math.max(Math.abs(a),Math.abs(b),Math.abs(a+b));
+  if(q>3)continue;
+  const x=1.5*14.2*a,y=Math.sqrt(3)*14.2*(b+a/2);
+  core.push({x,y,q,seed:(a*13+b*29)**2%37});
+}
+function drawCore(phase,primary){
+  const face=mode==='share'?'#ffc565':'#bab2cb';
+  glow(cx,cy,173,face,mode==='share'?'32':'1a');
+  c.save();c.translate(cx,cy);
+  for (let k=0;k<2;k++) {
+    c.save();c.rotate((k?-.08:.035)*phase);
+    const r=106+9*k;
+    c.setLineDash(k?[1,4]:[3,1,25,5,2,5]);
+    c.beginPath();c.arc(0,0,r,0,TAU);c.strokeStyle=face+(k?'6b':'92');c.lineWidth=.9;c.stroke();
+    c.setLineDash([]);
+    for (let j=0;j<6;j++){
+      c.rotate(PI/3);dot(0,r,2.1,face);
+    }
+    c.restore();
+  }
+  for(let n=0;n<6;n++){
+    const a=n*PI/3;
+    line(99*Math.cos(a),99*Math.sin(a),106*Math.cos(a),106*Math.sin(a),face+'cf',1.6);
+  }
+  hex(0,0,101);c.fillStyle='#110f15';c.fill();
+  c.strokeStyle=face+'90';c.lineWidth=1.75;c.stroke();
+  if(primary)glow(0,0,98,face,'56');
+  for(const cell of core){
+    const heat=(Math.sin(phase*2.3-cell.q*1.1+cell.seed*.128)+1)/2;
+    const w=primary?(1-.20*cell.q)*(.45+.55*heat):.07+heat*.18;
+    const off=(primary?heat:0)*1.6;
+    hex(cell.x,cell.y+3.6,12.5);c.fillStyle=face+'38';c.fill();
+    hex(cell.x,cell.y-off,12.5);c.fillStyle=primary?'#4b2e0d':'#211f29';c.fill();
+    c.fillStyle=face+Math.round(Math.max(w*240,14)).toString(16).padStart(2,'0');c.fill();
+    c.strokeStyle=face+(primary?'df':'77');c.lineWidth=.92;c.stroke();
+    if(cell.q===0||cell.seed%5===0)dot(cell.x,cell.y-off,1.8,primary?'#fff6d6':face);
+  }
+  c.restore();
+  c.fillStyle='#100e14';c.fillRect(cx-68,cy+125,136,24);
+  print(cx,cy+137,mode==='share'?'SHARED EDIT':'BASE MODEL',16,face,'bold');
+}
+function drawLink(node,phase,pulse){
+  const locked=node.kind==='lock', isNew=!node.i;
+  const activeLink=!locked && (mode==='share'||(mode==='private'&&isNew));
+  const col=node.kind==='new'?colors.new:colors[node.kind];
+  const amber='#ffb542';
+  const vx=node.x-cx,vy=node.y-cy;
+  const distance=Math.hypot(vx,vy),dx=vx/distance,dy=vy/distance;
+  const startRad=116,endRad=distance-32;
+  const point=(f,bend=1)=>{
+    const a=startRad+(endRad-startRad)*f;
+    const drift=!isNew?Math.sin(f*PI)*21*bend:0;
+    return [cx+dx*a-dy*drift,cy+dy*a+dx*drift];
+  };
+  if(isNew&&mode==='private'){glow(node.x,node.y,85,colors.new,'31');return;}
+  if(locked){
+    c.setLineDash([3,7]);line(...point(.6,0),...point(1,0),amber+'66');c.setLineDash([]);
+    return;
+  }
+  for(let n=0;n<(activeLink?3:1);n++){
+    const bend=n===0?.75:n===1?-.12:1.28;
+    c.beginPath();
+    for(let i=0;i<=28;i++)c.lineTo(...point(i/28,bend));
+    c.strokeStyle=activeLink?(n===0?col+'ac':amber+'35'):'#847d993c';
+    c.lineWidth=n===0?1.6:.75;c.stroke();
+    if(!activeLink)continue;
+    const f=(phase*(.21+.08*n)+node.i*.32+n*.23)%1;
+    const k=isNew?1-f:f;
+    const x=point(k,bend),trail=point(Math.max(0,Math.min(1,k+(isNew?1:-1)*.07)),bend);
+    line(...trail,...x,col+'99',1.5);
+    const size=n===0?3:1.7;
+    dot(...x,size,col);glow(...x,size*3.1,col,'80');
+  }
+  if(activeLink&&pulse>0&&pulse<1){
+    const x=point(isNew?1-pulse:pulse,.75);
+    dot(...x,5,amber);glow(...x,19,amber,'8f');
+  }
+}
+function drawTask(node,phase,pulse){
+  const {x,y,i}=node, kind=mode==='share'||node.kind==='lock'||node.kind==='new'?node.kind:'tied';
+  const col=i===0&&mode==='keep'?colors.tied:colors[kind],primary=kind==='new';
+  const s=primary?42:radius;
+  const heat=.5+.5*Math.sin(phase*2+node.i*1.77);
+  c.save();c.translate(x,y);
+  if(!primary&&kind!=='lock'&&pulse>0&&pulse<1){
+    const swell=1+.18*Math.sin(pulse*PI);c.scale(swell,swell);
+  }
+  glow(0,0,primary?75:s+19,col,primary?'45':'2a');
+  const tone=c.createLinearGradient(-6,-s,6,s);
+  tone.addColorStop(0,col+(primary?'49':'32'));tone.addColorStop(1,col+'08');
+  hex(0,4,s);c.fillStyle='#171317';c.fill();
+  c.lineWidth=1;c.strokeStyle=col+'76';c.stroke();
+  hex(0,0,s);c.fillStyle='#100e14';c.fill();
+  c.fillStyle=tone;c.fill();
+  c.lineWidth=1.6;c.strokeStyle=col;c.stroke();
+  hex(0,0,s-5);c.lineWidth=.85;c.strokeStyle=col+'49';c.stroke();
+  if(kind==='lock'){
+    c.beginPath();c.arc(0,-4,6,PI,TAU);c.lineWidth=2.7;c.strokeStyle=col;c.stroke();
+    c.fillStyle=col;c.fillRect(-9,-4,18,14);dot(0,2,2,'#19120c');
+  }else if(primary){
+    print(0,0,mode==='keep'?'0':'+4',26,col,'bold');
+  }else{
+    c.lineCap='round';
+    if(kind==='tied'){
+      line(-8,-3.7,8,-3.7,col,3.1);line(-8,3.7,8,3.7,col,3.1);
+    }else{
+      line(-9,0,9,0,col,3.5);if(kind==='won')line(0,-9,0,9,col,3.5);
+    }
+  }
+  if(primary||kind==='lock')dot(0,-s*.87,2+heat*.9,col);
+  c.restore();
+}
+function render(){
+
+  c.save();c.resetTransform();c.clearRect(0,0,graph.width,graph.height);c.restore();
+  c.save();
+  const p=(t-start)*1.5;
+  for(let i=0;i<236;i++){
+    const x=(i*83.13)%684+9, y=(i*i*7.19)%580+23;
+    const opacity=(1+Math.cos(t*1.5+i*.19))*.135;
+    dot(x,y,i%9===0?1.5:.78,'rgba(255,193,94,'+opacity+')');
+  }
+  c.setLineDash([1,6]);ellipse(320,270,'#ffcc793b',1.3);c.setLineDash([]);
+  ellipse(276,231,'#ffdf9f27');ellipse(263,220,'#ffdf9f1a');
+  for(let i=0;i<100;i++){
+    const a=i/100*TAU+.021*t;
+    const k=i%5===0?7:3;
+    line(cx+334*Math.cos(a),cy+283*Math.sin(a),cx+(334-k)*Math.cos(a),cy+(283-k)*Math.sin(a),'#ffd27d48',1);
+  }
+  for(const n of nodes)drawLink(n,t,p);
+  drawCore(t,mode==='share');
+  for(const n of nodes)drawTask(n,t,p-.55);
+  const small=graph.clientWidth<490;
+  print(cx,30,mode==='private'?'METAPHOR SPECIALIST':'NEW TASK · METAPHORS',small?20:16,colors.new,'bold');
+  if(mode==='private'){
+    // A separate route just for this task.
+    c.setLineDash([5,6]);hex(cx,100,53);c.strokeStyle=colors.new;c.lineWidth=1.4;c.stroke();c.setLineDash([]);
+  }
+  c.restore();
+}
+function tick(ms){
+  frame=0;
+  if(!run||!active||document.hidden)return;
+  if(ms-last>1000/35){
+    t+=Math.min(.06,(ms-last)/1000);last=ms;render();
+  }
+  frame=requestAnimationFrame(tick);
+}
+function schedule(){
+  if(frame){cancelAnimationFrame(frame);frame=0}
+  if(run&&active&&!document.hidden){last=performance.now();frame=requestAnimationFrame(tick)}
+}
+function setMotion(running){
+  run=running;
+  $('motion').dataset.running=String(running);
+  const word=running?'Pause':'Play';
+  $('pause-text').textContent=word;
+  $('motion').setAttribute('aria-label',word+' animation');
+  schedule();
+}
+function choose(next){
+  const changed=mode!==next;
+  mode=next;
+  for(const btn of document.querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));
+  $('routing').replaceChildren(Object.assign(document.createElement('b'),{textContent:routeText[mode][0]}),' '+routeText[mode][1]);
+  const shared=mode==='share', kept=mode==='keep';
+  $('lost').textContent=shared?'7 worse':'0 worse';
+  $('won').textContent=shared?'3 better':'0 better';
+  $('tied').textContent=shared?'1 tied':'11 tied';
+  graph.setAttribute('aria-label',shared?'Thirteen earlier tasks surround a shared model. Seven score lower, three score higher, one ties, and two use protected copies.':'All earlier tasks keep their original score. '+(kept?'Skip this update.':'Only the metaphor specialist receives the edit.'));
+  $('evidence').textContent=shared?'Held-out answers':kept?'Baseline':'Inferred outcome';
+  $('trace-note').textContent=routeNote[mode];
+  for(const [name,value] of [['new-count',kept?0:4],['old-count',shared?-9:0],['newer-count',shared?-6:0]]){
+    $(name).className=value===0?'zero':value>0?'inc':'dec';
+    $(name).textContent=value===0?'0':value>0?'+'+value:'−'+Math.abs(value);
+  }
+  $('new-score').textContent=kept?'35 / 48 correct':'39 / 48 correct';
+  if(changed&&run)start=t;
+  render();
+}
+for(const el of document.querySelectorAll('[data-mode]'))el.addEventListener('click',()=>choose(el.dataset.mode));
+$('motion').addEventListener('click',()=>setMotion(!run));
+media.addEventListener('change',e=>setMotion(!e.matches));
+document.addEventListener('visibilitychange',schedule);
+if('IntersectionObserver' in window)new IntersectionObserver(entries=>{active=entries[0].isIntersecting;schedule()}).observe(graph);
+for(const meter of document.querySelectorAll('.signal')){
+  for(let i=0;i<16;i++){
+    const bit=document.createElement('i');
+    if(i<Number(meter.dataset.value))bit.className='filled';
+    meter.querySelector('span').appendChild(bit);
+  }
+}
+
+// Qwen2.5-1.5B. Exact rows from results/replaycheck/references.json at 0e744b2e.
+// Indexed by mapping then slot count. Columns are ranked, uniform and difference.
+const curves=[[[56.925676,56.925676,0],[58.149869,57.045796,1.104073],[58.384244,57.165916,1.218328],[58.813814,57.286036,1.527778],[59.142267,57.406156,1.736111],[59.393534,57.526276,1.867258],[59.659112,57.646396,2.012716],[59.852431,57.766517,2.085914],[60.000938,57.886637,2.114302],[60.118009,58.006757,2.111252],[60.218187,58.126877,2.09131],[60.298658,58.246997,2.051661],[60.388044,58.367117,2.020927],[60.477196,58.487237,1.989959],[60.583474,58.607357,1.976117],[60.716732,58.727477,1.989255],[60.832395,58.847598,1.984797],[60.929758,58.967718,1.96204],[60.969172,59.087838,1.881334],[60.958615,59.207958,1.750657],[60.914743,59.328078,1.586665],[60.898555,59.448198,1.450357],[60.854683,59.568318,1.286364],[60.800019,59.688438,1.11158],[60.698902,59.808559,0.890343],[60.575967,59.928679,0.647288],[60.480715,60.048799,0.431916],[60.527872,60.168919,0.358953],[60.554148,60.289039,0.265109],[60.619135,60.409159,0.209976],[60.529279,60.529279,0]],[[56.925676,56.925676,0],[57.166854,56.959459,0.207395],[57.386449,56.993243,0.393206],[57.444163,57.027027,0.417136],[57.431494,57.060811,0.370683],[57.412725,57.094595,0.318131],[57.405218,57.128378,0.276839],[57.406625,57.162162,0.244463],[57.412491,57.195946,0.216545],[57.446274,57.22973,0.216545],[57.482404,57.263514,0.218891],[57.503754,57.297297,0.206456],[57.528388,57.331081,0.197307],[57.59924,57.364865,0.234375],[57.615193,57.398649,0.216545],[57.643581,57.432432,0.211149],[57.650385,57.466216,0.184169],[57.681119,57.5,0.181119],[57.671969,57.533784,0.138185],[57.6593,57.567568,0.091732],[57.654373,57.601351,0.053022],[57.66798,57.635135,0.032845],[57.729448,57.668919,0.060529],[57.77332,57.702703,0.070617],[57.760886,57.736486,0.024399],[57.749859,57.77027,-0.020411],[57.789743,57.804054,-0.014311],[57.812735,57.837838,-0.025103],[57.83338,57.871622,-0.038241],[57.891329,57.905405,-0.014077],[57.939189,57.939189,0]]];
+const budget=$('budget'), chart=$('chart');
+let swap=false, width=600;
+const ctx=chart.getContext('2d');
+function drawChart(){
+  const k=+budget.value,rows=curves[+swap],r=rows[k];
+  $('budget-out').textContent=k;
+  $('ranked').textContent=r[0].toFixed(2)+'%';
+  $('uniform').textContent=r[1].toFixed(2)+'%';
+  $('capacity-report').textContent=(swap?'Letters reversed. ':'Original letters. ')+(r[2]===0?'Both rules select the same set.':
+      'Ranking '+(r[2]>0?'gains ':'loses ')+Math.abs(r[2]).toFixed(2)+' percentage points at '+k+(k===1?' slot.':' slots.'));
+  chart.setAttribute('aria-label','Held-out accuracy for '+k+' specialists. '+r[0].toFixed(2)+' percent for ranked and '+r[1].toFixed(2)+' percent for random selection.');
+  const ratio=Math.min(window.devicePixelRatio||1,2.2);
+  width=chart.getBoundingClientRect().width;
+  chart.width=Math.round(width*ratio);chart.height=Math.round(238*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  const x=i=>43+i*(width-56)/30, y=v=>202-(v-56.5)*40;
+  ctx.lineWidth=1;ctx.font='12px Consolas,monospace';ctx.fillStyle='#b8b4be';
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  for(let n=57;n<=61;n++){
+    ctx.fillText(n+'%',0,y(n));ctx.strokeStyle='#ffffff24';
+    ctx.beginPath();ctx.moveTo(43,y(n));ctx.lineTo(width-13,y(n));ctx.stroke();
+  }
+  ctx.textAlign='center';
+  for(let i=0;i<=30;i+=width>415?5:10)ctx.fillText(i,x(i),222);
+  ctx.beginPath();ctx.moveTo(x(k),14);ctx.lineTo(x(k),201);ctx.strokeStyle='#ddd9ca60';ctx.stroke();
+  for(let j=1;j>=0;j--){
+    const color=j?'#c3bbdc':'#ffc268';
+    ctx.beginPath();rows.forEach((a,i)=>ctx.lineTo(x(i),y(a[j])));
+    ctx.strokeStyle=color;ctx.lineWidth=j?1.8:2.5;ctx.setLineDash(j?[6,5]:[]);ctx.stroke();ctx.setLineDash([]);
+    if(j===0){
+      const fill=ctx.createLinearGradient(0,18,0,207);
+      fill.addColorStop(0,'#ffc2682f');fill.addColorStop(1,'#ffc26800');
+      ctx.lineTo(x(30),207);ctx.lineTo(x(0),207);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    }
+    ctx.fillStyle=color;
+    ctx.beginPath();ctx.arc(x(k),y(r[j]),j?5.6:4.5,0,TAU);ctx.fill();
+    ctx.strokeStyle='#111015';ctx.lineWidth=1.5;ctx.stroke();
+  }
+}
+budget.addEventListener('input',drawChart);
+$('flip').addEventListener('click',()=>{
+  swap=!swap;$('flip').setAttribute('aria-pressed',String(swap));
+  $('flip').textContent=swap?'Reset answer letters':'Swap A and B';drawChart();
+});
+function seek(e){
+  const right=(e.clientX-chart.getBoundingClientRect().left-43)/(width-56);
+  budget.value=String(Math.max(0,Math.min(30,Math.round(right*30))));drawChart();
+}
+chart.addEventListener('pointerdown',e=>{chart.setPointerCapture(e.pointerId);seek(e)});
+chart.addEventListener('pointermove',e=>{if(chart.hasPointerCapture(e.pointerId))seek(e)});
+function resize(){scaled(graph,700,625);render();drawChart()}
+window.addEventListener('resize',resize);
+resize();setMotion(!media.matches);choose('share');
+// python -S -m replaycheck.outages --slots 8 --missing 1 --json
+// Qwen2.5 1.5B, wins_both. Failures are paired across both mappings.
+// The 296 intact histories and 296 x 8 single-file cases share data.
+const outage=$('unavailable');
+function compareAvailability(){
+  const risk=Number(outage.value)/100;
+  $('unavailable-out').textContent=outage.value+'%';
+  outage.setAttribute('aria-valuetext',outage.value+' percent chance of losing one file');
+  $('toggle-outage').textContent=risk===1?'Restore all files':'Lose one file';
+  function show(id,intact,missing){
+    const value=100*((1-risk)*intact/296+risk*missing/2368);
+    $(id).textContent=value.toFixed(2)+'%';
+    $(id).nextElementSibling.style.setProperty('--score',value+'%');
+    return value;
+  }
+  const margin=show('unique-score',256,1826)-show('mirror-score',227,1900);
+  const verdict=(margin>0?'Eight specialists lead':'The backup leads')+' by '+Math.abs(margin).toFixed(2)+' percentage points.';
+  const cases=risk===0?' With eight specialists, 256 of 296 histories win. With a backup, 227 win.':risk===1?' With a backup, 1,900 of 2,368 cases win. Without it, 1,826 win.':'';
+  $('lead-report').textContent=verdict+cases;
+}
+outage.addEventListener('input',compareAvailability);
+$('toggle-outage').addEventListener('click',()=>{
+  outage.value=outage.value==='100'?'0':'100';compareAvailability();
+});
+compareAvailability();
+</script>
+</body>
+</html>

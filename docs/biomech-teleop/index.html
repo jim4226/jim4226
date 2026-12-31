@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081317">
+  <meta name="description" content="Take a camera offline during a simulated step. Replay Jaron Mohammed’s knee tracking experiment with and without inertial sensing.">
+  <title>Between frames | Biomech Teleop · Jaron Mohammed</title>
+  <link rel="stylesheet" href="motion.css">
+  <script src="../nav.js" defer></script>
+  <script src="walk.js" defer></script>
+  <script src="tracking.js" defer></script>
+  <script src="lab.js" defer></script>
+<link rel="canonical" href="https://jim4226.github.io/jim4226/biomech-teleop/">
+<meta property="og:url" content="https://jim4226.github.io/jim4226/biomech-teleop/">
+<meta property="og:title" content="Biomech Teleop · Jaron Mohammed">
+<meta property="og:description" content="Cut the camera for half a second during a synthetic walk and test two ways to estimate knee bend.">
+<meta property="og:image" content="https://jim4226.github.io/jim4226/posters/biomech-teleop.jpg">
+<meta property="og:image:alt" content="What if the camera loses the knee?">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <lab-nav></lab-nav>
+  <main>
+    <div class="stage">
+      <div class="wrap">
+        <header class="mast">
+          <p><span class="stripes" aria-hidden="true"></span>Biomech Teleop</p>
+          <a href="https://github.com/jim4226/biomech-teleop">Source code <span aria-hidden="true">↗</span></a>
+        </header>
+        <section class="hero" aria-labelledby="title">
+          <div class="question">
+            <h1 id="title">Between<br><em>frames.</em></h1>
+            <p class="deck">When the camera loses sight of a knee, can a motion signal keep track of the bend?</p>
+            <div class="results">
+              <p class="small">Knee RMSE · synthetic walk</p>
+              <div class="reading"><strong>3.06°</strong><span>Camera only</span></div>
+              <svg class="arrow" viewBox="0 0 54 22" width="48" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 11H50M40 2L50 11 40 20"/></svg>
+              <div class="reading"><strong>0.50°</strong><span>Camera + IMU</span></div>
+            </div>
+            <div class="experiment">
+              <button type="button" id="cut" aria-pressed="false">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 6h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a1 1 0 0 1-1-1ZM15 10l7-4v12l-7-4z"/><path class="slash" d="M2 2l20 20"/></svg>
+                <span>Cut video for 0.5 s</span>
+              </button>
+              <p id="hint" aria-live="polite">Try a gap at 20.54 s, just before the knee bends.</p>
+            </div>
+          </div>
+          <div class="viewer">
+            <div class="reticle" aria-hidden="true"></div>
+            <div class="topband small"><span><i id="path-light"></i><span id="sensor">Camera online</span></span><span>Simulated walk</span></div>
+            <canvas id="walker" role="img" aria-label="Side view of a simulated walker. The bright leg tracks the estimated knee angle. The dotted orange shin marks the last camera observation."></canvas>
+            <div class="bottomband small"><span id="phase">Swing</span>
+              <div class="focus">
+                <button type="button" id="zoom" aria-pressed="false"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/><circle cx="10" cy="10" r="3"/></svg><span>Zoom knee</span></button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="console" aria-label="Explore the synthetic walk">
+          <div class="transport">
+            <div class="playback">
+              <button type="button" id="play" aria-label="Pause playback" title="Pause playback">
+                <svg class="pauseicon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h3.5v12H3zm6.5 0H13v12H9.5z"/></svg>
+                <svg class="playicon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1l12 7-12 7z"/></svg>
+              </button>
+              <button type="button" id="reset" aria-label="Back to start" title="Back to start"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M1.7 1.5v5h5"/><path d="M1.7 6.5a6.2 6.2 0 1 1 .7 5"/></svg></button>
+              <label class="speed"><span class="sr">Playback speed</span>
+                <select id="speed">
+                  <option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option>
+                </select>
+              </label>
+              <span class="time" id="time">20.775 s</span>
+            </div>
+            <div class="keys" aria-label="Toggle plot lines">
+              <button type="button" aria-pressed="true" data-line="truth"><i></i>Reference</button>
+              <button type="button" aria-pressed="true" data-line="cam"><i></i>Camera</button>
+              <button type="button" aria-pressed="true" data-line="fused"><i></i>Fused</button>
+            </div>
+          </div>
+          <div id="plotarea"><canvas id="plot" role="img" aria-label="Knee flexion in degrees. The orange dots are camera samples, the dashed white line is the reference, and lime shows the fused estimate."></canvas></div>
+          <div class="seek">
+            <span>0 s</span>
+            <input aria-label="Scrub through the 45-second walk in 5 millisecond increments" id="scrub" type="range" min="0" max="8999" step="1" value="4155">
+            <span>45 s</span>
+          </div>
+          <div class="legendline"><span id="source">Original walk</span> <span id="state">The camera samples every 35 ms.</span></div>
+        </section>
+        <p class="credit">Synthetic gait curves after Perry &amp; Burnfield (2010) and Winter (2009). The upper body and track are illustrative.</p>
+        <noscript>Enable JavaScript to replay the joint angles or <a href="https://github.com/jim4226/biomech-teleop/blob/main/demo/figures/fusion_knee.png">open the static plot</a>.</noscript>
+      </div>
+    </div>
+    <section class="notes wrap">
+      <div class="rule small"><span>Test notes</span><a href="https://github.com/jim4226/biomech-teleop#quickstart">Run it in Python ↗</a></div>
+      <h2>What the sensor adds.</h2>
+      <div class="notesgrid">
+        <article><h3><span>01</span> The camera</h3>
+          <p>It gives me a knee angle every 35 milliseconds, unless it misses the joint. Each orange dot is one reading. During a gap, the orange outline holds the last observed bend while the leg keeps moving.</p>
+        </article>
+        <article><h3><span>02</span> The rate</h3>
+          <p>Every 5 milliseconds, a simulated rate sensor tells a <a href="https://github.com/jim4226/biomech-teleop/blob/main/python/biomech_teleop/pose_imu_fusion.py">Kalman filter</a> how fast the knee is turning, with some noise. The next camera reading helps correct its estimate of the angle.</p>
+        </article>
+        <article><h3><span>03</span> The catch</h3>
+          <p>I gave the filter the true starting angle and derived the rate from the <a href="https://github.com/jim4226/biomech-teleop/blob/main/demo/synthetic.py">same reference curve</a>. A slipping sensor could tell a different story. I would check that against independent motion capture before trusting it on a person.</p>
+        </article>
+      </div>
+      <details>
+        <summary>Check the numbers <span>45 s · seed 20260722</span></summary>
+        <div class="evidence">
+          <p>The <a href="https://github.com/jim4226/biomech-teleop/blob/520fdef3e306f49c62dc959b50ee7cd9c3e4629d/demo/run_pipeline.py">released pipeline</a> skips the first four seconds. It compares 1,114 camera samples and 8,199 fused estimates with the known angle at the same times. The root mean square errors (RMSE) round to 3.06° and 0.50° even if both are scored only when the camera saw the knee.</p>
+          <p>The large numbers always show the original benchmark. Cutting the camera removes readings from 20.54 s up to 21.04 s and reruns the filter locally. The orange outline holds the last camera value for display only. Missing angles never count as observations.</p>
+          <table><caption id="caption">Calculated in this browser · original walk</caption>
+            <thead><tr><th>Series</th><th>Samples</th><th>RMSE</th></tr></thead>
+            <tbody><tr><th>Camera</th><td id="numcam"></td><td id="errcam"></td></tr>
+            <tr><th>Fused at camera times</th><td id="numjoint"></td><td id="errjoint"></td></tr>
+            <tr><th>Fused at 200 Hz</th><td id="numfused"></td><td id="errfused"></td></tr></tbody>
+          </table>
+        </div>
+      </details>
+      <details class="guard">
+        <summary>Which sensor changed? <span>Follow-up · 24 simulated walks</span></summary>
+        <p>In a separate test, the camera goes dark for two seconds. The monitor can reset the tracker if the sensors disagree when video returns. The guard asks whether the angle jumped once, as a camera error might, or keeps drifting as a gyroscope error would.</p>
+        <fieldset>
+          <legend>Knee angle error after the camera returns</legend>
+          <input class="sr" id="early" type="radio" name="window" checked><label for="early">First 3 seconds</label>
+          <input class="sr" id="late" type="radio" name="window"><label for="late">Next 5 seconds</label>
+          <p class="unit">Mean RMSE · 0 to 5° · lower is better</p>
+          <div class="comparison">
+              <div class="case" data-case="shift">
+                <h3>Camera reads 6° off for 1 second</h3>
+                <div class="metric" style="--early:3.528;--late:0.779"><span>Simple blend</span><i aria-hidden="true"></i><b class="early">3.528°</b><b class="late">0.779°</b></div>
+                <div class="metric" style="--early:2.026;--late:0.733"><span>Fixed offset</span><i aria-hidden="true"></i><b class="early">2.026°</b><b class="late">0.733°</b></div>
+                <div class="metric" style="--early:3.461;--late:0.959"><span>Monitor</span><i aria-hidden="true"></i><b class="early">3.461°</b><b class="late">0.959°</b></div>
+                <div class="metric" style="--early:1.345;--late:0.474"><span>Guard</span><i aria-hidden="true"></i><b class="early">1.345°</b><b class="late">0.474°</b></div>
+                <p>The monitor restarted in 47 of 48 runs. The guard restarted in 4. The gyroscope’s offset stayed fixed.</p>
+              </div>
+              <div class="case" data-case="at_onset">
+                <h3>Gyroscope offset flips sign</h3>
+                <div class="metric" style="--early:0.943;--late:0.778"><span>Simple blend</span><i aria-hidden="true"></i><b class="early">0.943°</b><b class="late">0.778°</b></div>
+                <div class="metric" style="--early:4.128;--late:4.374"><span>Fixed offset</span><i aria-hidden="true"></i><b class="early">4.128°</b><b class="late">4.374°</b></div>
+                <div class="metric" style="--early:1.823;--late:0.515"><span>Monitor</span><i aria-hidden="true"></i><b class="early">1.823°</b><b class="late">0.515°</b></div>
+                <div class="metric" style="--early:2.643;--late:0.75"><span>Guard</span><i aria-hidden="true"></i><b class="early">2.643°</b><b class="late">0.750°</b></div>
+                <p>Both restarted in all 48 runs. The guard was slower to respond. The simple blend won the first 3 seconds every time.</p>
+              </div>
+          </div>
+        </fieldset>
+        <p class="followup">Each walk ran twice with opposite starting offsets. Restart counts cover the full eight seconds. <a href="https://github.com/jim4226/biomech-teleop/blob/feat/camera-return-evidence/docs/camera-return.md">See all eight conditions and the guard code ↗</a></p>
+      </details>
+      <p class="brace">In a separate study, I built a <a href="https://jaronm.com/work/musculoskeletal#instrument">two-sensor brace</a> to test how accurately 30 adults could find a knee angle by feel. That experiment measured position sense. The replay above tests software on a synthetic walk.</p>
+      <footer><p>Jaron Mohammed · Python and C++ with <a href="https://github.com/jim4226/biomech-teleop/commit/849f46ae7a9c463c69f7e15df713ecb03c6915c6">Claude assistance</a>.</p>
+        <p><a href="https://github.com/jim4226/biomech-teleop/blob/main/docs/provenance.md">Data sources ↗</a> &nbsp; <a href="LICENSE.txt">MIT license</a></p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

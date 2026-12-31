@@ -1,0 +1,4 @@
+Latin fonts distributed via Google Fonts, with the included SIL Open Font License.
+
+barlowcondensed-normal.woff2
+https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1z3bWuQ.woff2

@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f9f4e6">
+<meta name="description" content="Take over a fictional dispatch shift using Workspace Brain. Check the notes yourself, then compare what a local model answered with and without a direct Skill request.">
+<title>Workspace Brain · The handoff desk</title>
+<script src="../nav.js" defer></script>
+<style>
+:root {
+ --cream:#f8f5e9; --green:#153d34; --ink:#182f2a; --orange:#b73c23;
+ --line:#1c44383b; --faded:#53645c; --sheet:#fffef6; --yellow:#ffdf65;
+ --serif:Georgia,'Times New Roman',serif; --sans:'Segoe UI',Arial,sans-serif;
+ --mono:Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--cream);color:var(--ink);font:16px/1.5 var(--sans);scroll-behavior:smooth}
+body{margin:0;min-width:0}
+lab-nav{display:block;min-height:48px}
+::selection{background:#f8d673;color:#192e28}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer;appearance:none;border:none;background:none;padding:0}
+a,button{touch-action:manipulation}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.21em}
+a:hover{color:var(--orange)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+main{overflow:clip}
+h1,h2,h3,p,figure,ol,ul,dl,dd,pre{margin:0}
+svg{display:block}
+.sheet-container{max-width:1460px;padding:0 clamp(22px,5vw,84px);margin-inline:auto}
+.wb-head,.logo,.top-links,.tag,.flip-pair,.turn,.source-row,.switches,.note-title,.details-head,.test-info,.outcome,.duel-head,.smprint,.run-top,.code-wrap,.controls{display:flex;align-items:center}
+.wb-head{min-height:88px;gap:15px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{gap:12px;color:var(--green);font:700 clamp(21px,2vw,30px)/1 var(--serif);letter-spacing:-.055em}
+.logo svg{width:44px}
+.top-links{gap:clamp(18px,2.8vw,42px);font-size:15px;font-weight:600}
+.top-links a{text-decoration:none}
+.top-links a:last-child{display:flex;gap:6px;align-items:center}
+.source-row{gap:12px 21px;flex-wrap:wrap;font-size:15px}
+.tag{font:600 12px/1.34 var(--mono);text-transform:uppercase;letter-spacing:.1em;gap:9px}
+.tag span:first-child{color:var(--orange)}
+.stage-row{display:grid;grid-template-columns:39% 58%;gap:3%;padding:clamp(48px,5.4vw,92px) 0 38px;align-items:center}
+.intro{padding-right:12px;min-width:0}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.058em;color:var(--green)}
+h1{font-size:clamp(64px,6.75vw,100px);line-height:.99;margin:23px 0 26px}
+h1 em{color:var(--orange);display:inline-block;position:relative;font-weight:400;padding-bottom:5px}
+h1 em svg{position:absolute;left:-1%;width:101%;bottom:0;height:auto;color:var(--orange)}
+.intro>p{color:#30473d;font-size:clamp(17px,1.42vw,21px);line-height:1.5;letter-spacing:-.019em;max-width:39ch}
+.controls{margin:31px 0 19px;gap:10px;flex-wrap:wrap}
+.flip-pair{gap:8px}
+.turn,.motion,.copy{min-height:48px;gap:9px;justify-content:center;border:1px solid var(--green);border-radius:5px;font-size:15px;font-weight:600;transition:background .2s ease,color .2s ease,transform .2s ease}
+.turn{background:var(--green);color:#fffdf4;padding:1px 19px}
+.turn:first-child{width:47px;background:transparent;color:var(--green);padding:0}
+.turn:last-child svg{transition:transform .25s ease}
+.turn:last-child:hover{background:#215443}
+.turn:last-child:hover svg{transform:translateX(3px)}
+.turn:first-child:hover,.motion:hover{background:#143d340d}
+.motion{display:inline-flex;align-items:center;padding:0 14px;border-color:var(--line)}
+.motion[data-playing=true] .play,.motion[data-playing=false] .pause{display:none}
+.intro .disclose{font-size:13px;color:var(--faded);letter-spacing:.01em;max-width:48ch}
+.desk{position:relative;min-width:0;isolation:isolate;container-type:inline-size}
+.desk-floor{position:relative;isolation:isolate;background-color:#194f43;color:#fff9e4;border-radius:11px 11px 0 0;
+ background-image:linear-gradient(32deg,#102f2ad1,#15423660 38%,transparent),linear-gradient(to bottom,#fffcf010 1px,transparent 1px),linear-gradient(to right,#fffcf010 1px,transparent 1px);
+ background-size:100% 100%,23px 23px,23px 23px;box-shadow:inset 0 0 1px 1px #0c261c44;overflow:hidden}
+.desk-floor:after{content:"";position:absolute;z-index:0;pointer-events:none;inset:0;opacity:.075;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E")}
+.desk .small{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.desk-label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:20px 23px 0;color:#f6f5dd}
+.desk-label b{font-weight:400;color:#fee484}
+.reg{width:14px;height:14px;position:absolute}
+.reg:before,.reg:after{content:"";position:absolute;background:#f5f0d58a;top:6px;width:100%;height:1px}
+.reg:after{transform:rotate(90deg)}
+.desk-pad{position:relative;min-height:387px;height:55cqw;max-height:475px;display:flex;justify-content:center;align-items:center;gap:1.7%;z-index:1;padding-bottom:3%}
+.cross-left{bottom:12px;left:15px}
+.cross-right{bottom:12px;right:15px}
+.file{position:absolute;inset:12.5% 6.8% 9.5%;z-index:-1;background:linear-gradient(108deg,#e9b85a,#dfaa4d 52%,#efc571);transform:rotate(-2deg);border-radius:5px 9px 12px 10px;box-shadow:0 14px 29px #071d16a3,0 2px 2px #2d250d88}
+.file:before{content:"";position:absolute;bottom:99%;width:36%;height:23px;background:linear-gradient(108deg,#e9b85a,#e3b353);border-radius:10px 10px 0 0;clip-path:polygon(0 0,93% 0,100% 100%,0 100%)}
+.file:after{content:"";position:absolute;inset:6% -2% -2.2% 2px;transform:rotate(3deg);background:linear-gradient(125deg,#edc479,#ddb35d 70%,#edc176);border-radius:7px 6px 9px 9px;box-shadow:inset 0 1px 1px #ffe1a2,0 2px 2px #341e0844}
+.note{position:relative;display:flex;flex-direction:column;--tilt:-3.1deg;width:42%;height:78%;padding:clamp(16px,3cqw,25px) clamp(13px,2.5cqw,22px);color:#273935;
+  background:radial-gradient(ellipse at 92% 0,#fffdf0aa,transparent 75%),linear-gradient(109deg,#fffef8,#fffdf2 67%,#f6f0e5);border-radius:2px 3px 4px 2px;box-shadow:1px 3px .2px #e0d8c0,3px 6px .4px #f8f1dc,5px 13px 14px #49311459,0 2px 4px #513b2460;transform:translateY(5%) rotate(var(--tilt));transform-origin:60% 85%}
+.note.pm{--tilt:3.6deg;transform:translateY(-2%) rotate(var(--tilt));background:linear-gradient(124deg,#fffbed,#fffef9 45%,#fff9e5)}
+.note.am{background-image:linear-gradient(90deg,#efe7cb50,transparent 36%),repeating-linear-gradient(transparent 0,transparent 24px,#769b9820 25px,transparent 26px);background-color:#fffdf3}
+.note-title{justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #8f92807d;gap:6px}
+.note-title .period{font:600 clamp(11px,1.8cqw,14px) var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.note-title span:last-child{font:500 clamp(10px,1.7cqw,14px) var(--mono);color:#5b655d}
+.note-title span:last-child:before{content:"#"}
+.note-id{font:600 clamp(20px,3.65cqw,33px)/1.2 var(--mono);letter-spacing:-.06em;color:#142e26;margin-top:7%}
+.note-line{font-family:var(--serif);font-size:clamp(16px,2.7cqw,23px);font-weight:400;line-height:1.19;letter-spacing:-.025em;margin:6% 0 0;text-wrap:pretty}
+.note-line+.note-line{margin-top:4.5%}
+.note-line b{font:600 clamp(12px,1.95cqw,17px)/1.2 var(--mono);text-transform:uppercase;display:inline-block;letter-spacing:.025em;position:relative;isolation:isolate;margin:0 0 5px;transform:rotate(-.8deg)}
+.note-line b:before{content:"";position:absolute;left:-5px;right:-6px;height:106%;background:#ffda65;bottom:-1px;z-index:-1;
+ clip-path:polygon(2% 4%,95% 7%,100% 0,97% 98%,8% 95%,0 100%);transform-origin:left;opacity:.95}
+.note-line p{margin:0}
+.note-line b.ok:before{background:#a5dfb4}
+.note-line b.negative:before{background:#ffa991}
+.note-line b.plain:before{background:#e8e9dd}
+.note-line b.negative{color:#481709}
+.note-line b.fit{font-size:clamp(11px,1.74cqw,16px)}
+.note-line .absent{font:italic 1.05em/1.38 var(--serif);color:#8a3c2b}
+.note .smudge{color:#706b62;opacity:.65;position:absolute;left:8%;bottom:9%;width:45%;transform:rotate(-6deg)}
+.clip{position:absolute;right:13%;top:-8%;width:14%;height:28%;filter:drop-shadow(2px 2px 1px #2224);transform:rotate(12deg)}
+.tape{position:absolute;top:-7%;left:30%;height:14%;width:38%;background:repeating-linear-gradient(85deg,#ffeeb637 0 2px,#f7deb147 3px 4px),linear-gradient(86deg,#e9d49ec9,#fbf4ceca);
+ transform:rotate(-6deg);box-shadow:0 2px 1px #3f321819;clip-path:polygon(0 0,100% 2%,98% 17%,100% 30%,98% 39%,100% 60%,97% 74%,100% 90%,99% 100%,1% 96%,3% 83%,0% 72%,1% 54%,0% 42%,3% 21%)}
+.stamp{position:absolute;left:50%;bottom:7%;padding:5px 16px 4px;font:700 clamp(16px,3cqw,23px)/1.12 var(--mono);border:3px double;border-radius:3px;
+ transform:translateX(-50%) rotate(-6deg);background:#fff9ed;box-shadow:0 3px 7px #55401233;letter-spacing:.04em;text-transform:uppercase;color:#af3520;text-align:center;white-space:nowrap}
+.stamp.ok{color:var(--green)}
+.stamp.ink{color:#745421}
+.review-bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:#eee7d7;border:1px solid #ddd5c5;border-top:0;border-radius:0 0 10px 10px;padding:19px 22px;min-height:89px}
+.review-bar svg{color:var(--orange);width:24px;margin-top:2px}
+.review-bar p{font-size:16px;line-height:1.5;color:#2a3f37}
+.review-bar strong{font-weight:650}
+.switches{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #1b403867;border-bottom:1px solid #1b403867;min-width:0}
+.switches button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:20px 0 19px 19px;border-right:1px solid var(--line);transition:background .2s ease}
+.switches button:last-child{border-right:none}
+.switches button:hover{background:#efe9d2}
+.switches button[aria-pressed="true"]{background:#f5ebcc}
+.switches button[aria-pressed="true"]:before{position:absolute;content:"";background:var(--orange);height:4px;top:-1px;left:0;width:100%;transform-origin:left;transform:scaleX(var(--progress,1))}
+.switches b{font:600 15px var(--mono);letter-spacing:-.022em}
+.switches span{font-size:14px;color:var(--faded)}
+.switches button[aria-pressed="true"] b{color:var(--orange)}
+.details-head{align-items:end;justify-content:space-between;gap:28px;margin-top:25px}
+.details-head p{font-size:15px;color:var(--faded);max-width:600px}
+.details-head a{font-weight:600;white-space:nowrap}
+.experiment{padding:clamp(75px,9vw,135px) 0 25px}
+.experiment h2{font-size:clamp(50px,5.5vw,84px);line-height:1.03;margin:20px 0 22px;max-width:20ch;text-wrap:balance}
+.experiment h2 em{color:var(--orange)}
+.brief{flex:1;color:#30473e;font-size:18px;line-height:1.55;max-width:56ch}
+.test-info{align-items:end;justify-content:space-between;gap:44px}
+.test-info p{flex:1}
+.duel{display:flex;align-items:center;gap:28px;flex-shrink:0;padding:0 18px 0 0}
+.duel div+div{border-left:1px solid var(--line);padding-left:28px}
+.duel dt{font:600 12px/1.4 var(--mono);text-transform:uppercase}
+.duel dd{font:400 62px/1.16 var(--serif);letter-spacing:-.07em}
+.duel dd span{font-size:.68em;letter-spacing:-.075em;color:var(--faded)}
+.duel div+div dd{color:var(--orange)}
+.kit{margin:46px 0 0;display:grid;grid-template-columns:28% 72%;border:1px solid var(--line);background:var(--sheet);border-radius:7px;overflow:hidden}
+.sample-list{list-style:none;padding:0;background:#e9e5d5;border-right:1px solid var(--line)}
+.sample-list li+li{border-top:1px solid var(--line)}
+.sample-list button{display:flex;align-items:center;gap:15px;width:100%;padding:21px 16px;min-height:70px;text-align:left;font-size:16px;line-height:1.37;transition:background .2s ease}
+.sample-list button span{font:500 12px var(--mono);color:#556057}
+.sample-list button:hover{background:#e1dfcc}
+.sample-list button[aria-pressed="true"]{background:var(--green);color:var(--sheet)}
+.sample-list button[aria-pressed="true"] span{color:var(--yellow)}
+.sample-list button:focus-visible{outline-offset:-4px}
+.case-body{padding:clamp(22px,3vw,45px);display:flex;flex-direction:column;justify-content:start;min-width:0}
+#prompt{font:400 clamp(19px,1.78vw,26px)/1.36 var(--serif);letter-spacing:-.02em;max-width:65ch;margin:10px 0 23px}
+.answers{display:grid;grid-template-columns:1fr 1fr;padding:20px 0 25px;gap:26px;margin:0;border-top:1px dashed var(--line)}
+.duel-head{justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.duel-head h3{font:600 13px/1.5 var(--mono)}
+.duel-head span{font:600 11px var(--mono);border:1px solid #608064;padding:3px 7px 2px;color:#1b624e;border-radius:2px;text-transform:uppercase;letter-spacing:.04em}
+.duel-head span.miss{border-color:#c47960;color:var(--orange)}
+.response p{white-space:pre-line;font:14px/1.6 var(--mono);overflow-wrap:anywhere}
+.response mark{padding:1px 0;background:#ffd9c4;color:var(--ink)}
+.response+.response mark{background:#bce8c4}
+.finding{margin-top:auto;color:#394f45;line-height:1.5;font-size:15px;border-top:1px dashed var(--line);padding-top:15px}
+.lab-caveat{font-size:15px;color:var(--faded);display:grid;grid-template-columns:1fr minmax(200px,auto);align-items:start;gap:15px 30px;margin-top:20px}
+.lab-caveat p{max-width:840px}
+.lab-caveat a{font-weight:600}
+.run{border-top:1px solid var(--line);margin-top:65px;padding-top:32px}
+.run h2{font-size:clamp(34px,3.2vw,48px);letter-spacing:-.052em}
+.run-top{justify-content:space-between;gap:20px;margin-bottom:20px}
+.run-top small{font:13px var(--mono);color:var(--faded)}
+.code-wrap{background:var(--green);border-radius:5px;gap:22px;padding:24px 26px;align-items:start;justify-content:space-between;color:var(--sheet)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 var(--mono)}
+code{font-family:var(--mono);overflow-wrap:anywhere}
+.copy{display:flex;flex:none;border-color:#ffffff50;padding-inline:14px;color:inherit;min-height:40px}
+.copy:hover{background:#ffffff16}
+.smprint{gap:16px;justify-content:space-between;align-items:baseline;margin:64px 0 0;padding:26px 0 45px;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.smprint a{font-size:14px}
+@keyframes enter-sheet{0%{opacity:.12;translate:12% -4%;rotate:5deg}100%{opacity:1;translate:0 0;rotate:0}}
+@keyframes enter-old{0%{opacity:.35;translate:-9% 0;rotate:-4deg}100%{opacity:1;translate:0 0;rotate:0}}
+@keyframes highlight{0%{transform:scaleX(.02)}100%{transform:scaleX(1)}}
+@keyframes strike{0%{opacity:0;scale:1.8;filter:blur(3px)}82%{opacity:1;scale:.92;filter:none}100%{opacity:1;scale:1}}
+@keyframes reveal{from{opacity:.1;translate:0 6px}to{opacity:1;translate:0 0}}
+.dealing .pm{animation:enter-sheet .48s cubic-bezier(.22,.89,.38,1) .07s both}
+.dealing .am{animation:enter-old .43s cubic-bezier(.22,.89,.38,1) both}
+.dealing .note-line b:before{animation:highlight .42s .32s ease both}
+.dealing .pm .note-line b:before{animation-delay:.55s}
+.dealing .pm .note-line+.note-line b:before{animation-delay:.85s}
+.dealing .stamp{animation:strike .21s 1.02s ease-in both}
+.dealing .review-bar p{animation:reveal .32s .9s ease both}
+.dealing.manual .stamp,.dealing.manual .review-bar p,.dealing.manual .pm .note-line b:before{animation-delay:.28s}
+@media(max-width:1080px){
+  .sheet-container{padding-inline:4vw}
+  .stage-row{grid-template-columns:39fr 58fr;gap:3%}
+  .intro{padding:0}
+  h1{font-size:6.7vw}
+  .intro>p{font-size:17px}
+  .controls{gap:8px;margin:23px 0 17px}
+  .turn,.motion{min-height:44px;font-size:14px;padding-inline:12px}
+  .turn:first-child{width:41px}
+  .flip-pair{gap:6px}
+  .desk-pad{min-height:365px;padding-bottom:2%}
+  .note-line{font-size:17px}
+  .stamp{bottom:6%}
+  .review-bar{font-size:15px;padding:15px}
+  .review-bar p{font-size:15px}
+  .switches button{padding-left:13px}
+  .switches span{font-size:13px}
+  .test-info{gap:24px}
+  .duel{gap:19px;padding-right:0}
+  .duel div+div{padding-left:18px}
+  .duel dd{font-size:54px}
+  .sample-list button{gap:9px;padding:18px 15px;font-size:15px}
+}
+@media(max-width:850px){
+  .sheet-container{padding-inline:clamp(18px,5vw,48px)}
+  .wb-head{min-height:70px}
+  .stage-row{display:grid;grid-template-columns:1fr;gap:20px;padding:35px 0 20px}
+  .intro{display:grid;grid-template-columns:auto 1fr;gap:15px 18px}
+  .intro .tag,h1,.intro>p:not(.disclose){grid-column:1/-1}
+  h1{font-size:clamp(53px,9.8vw,80px);margin:0;line-height:1}
+  .intro>p{max-width:58ch;font-size:18px}
+  .controls{margin:0}
+  .intro .disclose{align-self:center;line-height:1.4}
+  .desk-pad{max-height:382px;min-height:340px}
+  .note-line{font-size:clamp(16px,2.9cqw,19px)}
+  .review-bar{min-height:70px}
+  .switches button{padding:14px 0 14px 10px}
+  .switches span{font-size:12px}
+  .details-head{display:block}
+  .details-head a{display:inline-block;margin-top:9px}
+  .test-info{align-items:start;flex-direction:column}
+  .duel{gap:28px}
+  .duel div+div{padding-left:28px}
+  .kit{margin-top:24px;grid-template-columns:100%}
+  .sample-list{display:grid;grid-template-columns:repeat(3,1fr);border-right:none}
+  .sample-list li{border-bottom:1px solid var(--line)}
+  .sample-list li+li{border-top:0;border-left:1px solid var(--line)}
+  .sample-list button{font-size:14px;padding:10px 13px;min-height:52px;height:100%}
+  .lab-caveat{display:block}
+  .lab-caveat a{display:inline-block;margin-top:12px}
+  .code-wrap{display:grid;grid-template-columns:1fr}
+  .copy{justify-self:start}
+}
+@media(max-width:560px){
+  .wb-head{min-height:61px;gap:8px}
+  .logo{font-size:clamp(18px,5.1vw,21px);gap:7px;white-space:nowrap}
+  .logo svg{width:31px}
+  .top-links{font-size:clamp(12px,3.5vw,14px);white-space:nowrap}
+  .top-links a:first-child{display:none}
+  .tag{font-size:11px}
+  .stage-row{padding-top:26px;gap:17px}
+  .intro{display:flex;flex-direction:column;gap:12px}
+  .intro .disclose{display:none}
+  h1{font-size:clamp(49px,13.8vw,75px)}
+  .intro>p{font-size:16px}
+  .controls{justify-content:space-between;gap:6px}
+  .motion,.turn{padding-inline:12px;font-size:14px}
+  .motion{gap:6px}
+  .desk-label{padding:13px 12px 0}
+  .desk .small{font-size:10px;letter-spacing:.035em}
+  .desk-pad{height:82cqw;min-height:312px;max-height:367px}
+  .file{inset:10% 5.2% 10%}
+  .file:before{height:11px}
+  .note{width:44%;height:77%;padding:14px 10px}
+  .note-id{font-size:19px}
+  .note-title{padding-bottom:7px;justify-content:start}
+  .note-title .period{font-size:11px}
+  .note-title span:last-child{display:none}
+  .note-line{font-size:clamp(14.5px,3.84cqw,16px);line-height:1.2;margin:7% 0 0}
+  .note-line b{font-size:11px;margin-bottom:4px}
+  .note-line b.fit{font-size:10px}
+  .stamp{font-size:14px;bottom:6.3%;padding:3px 10px;border-width:2px}
+  .clip{height:21%;right:7%;top:-4%}
+  .tape{height:10%;top:-5%}
+  .review-bar{padding:14px 13px;gap:10px;min-height:95px}
+  .review-bar svg{width:18px}
+  .review-bar p{font-size:14px;line-height:1.42}
+  .switches button{align-items:center;justify-content:center;min-height:49px;padding-inline:0}
+  .switches b{font-size:13px}
+  .switches span{display:none}
+  .details-head{margin-top:17px}
+  .details-head p{font-size:14px}
+  .details-head a{font-size:15px}
+  .experiment{padding:58px 0 0}
+  .experiment h2{margin:17px 0;font-size:44px}
+  .brief{font-size:16px}
+  .sample-list button{font-size:13px;gap:4px;padding-inline:9px}
+  .sample-list button span{display:none}
+  .case-body{padding:18px}
+  #prompt{font-size:19px}
+  .answers{grid-template-columns:1fr;gap:20px}
+  .response+.response{border-top:1px solid var(--line);padding-top:18px}
+  .response p{font-size:14px}
+  .lab-caveat{font-size:14px}
+  .run-top{align-items:start;flex-direction:column;gap:8px}
+  .run{margin-top:50px;padding-top:20px}
+  .code-wrap{padding:18px 16px}
+  .smprint{margin-top:44px}
+}
+.cross-check{display:grid;grid-template-columns:39% 55%;gap:6%;align-items:center}
+.cross-check h2{font-size:clamp(47px,4.95vw,69px)}
+.cross-check h2 em{display:block}
+.cross-check .brief{max-width:39ch}
+.cross-check .brief+a{display:inline-block;margin-top:20px;font-weight:600;color:var(--green)}
+.cross-check .brief+a:hover{color:var(--orange)}
+.carbon{min-width:0}
+.owner-picks{display:grid;grid-template-columns:1fr .75fr 1.05fr;gap:4px;margin-inline:8px}
+.owner-picks button{position:relative;min-height:47px;font-weight:600;color:#30473e;background:#e5dfc9;border:1px solid #c7c4ac;border-bottom:0;border-radius:9px 9px 0 0;font-size:15px;padding:8px}
+.owner-picks button:is(:hover,:focus-visible){color:var(--green);background:#eddf94;z-index:2}
+.owner-picks button[aria-pressed=true]{color:var(--cream);background:var(--green);border-color:var(--green)}
+.slip{position:relative;isolation:isolate;padding:22px clamp(18px,2.1vw,35px) 30px;background:var(--sheet);border:1px solid #cdc9b4;border-top:4px solid var(--green);border-radius:4px;box-shadow:0 4px 0 -1px #f2edd9,0 4px 0 #cec7b3,0 7px 0 -1px #faf6e9,0 7px 0 #d3ceba,0 20px 32px -17px #3a2e1830}
+.slip::after{position:absolute;content:"";height:9px;bottom:6px;left:12px;right:12px;background:radial-gradient(circle,#e0decd 2.3px,transparent 3px) left center/16px 9px repeat-x}
+.ticket-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--green)}
+.ticket-top strong{font:700 23px var(--mono);letter-spacing:-.055em}
+.ticket-top span{font:600 13px var(--mono);color:var(--green);padding:3px 8px;border:1.5px solid;border-radius:3px;text-transform:uppercase;transform:rotate(-2deg)}
+#checker.hold{color:var(--orange);background:#fcf1da}
+.ticket-rows>div{display:grid;grid-template-columns:126px 1fr;gap:9px;border-bottom:1px dashed #c8c7b7;padding:14px 0;align-items:baseline}
+.ticket-rows dt{font:13px var(--mono);color:#495e53}
+.ticket-rows dd{letter-spacing:-.01em;line-height:1.4;font-family:var(--serif);font-size:18px}
+.ticket-rows dd[hidden]{display:none}
+.ticket-rows dd b{padding-right:3px;font:600 14px var(--sans);color:var(--green)}
+#office b{color:var(--orange)}
+.ticket-rows .closed{font:italic 16px var(--serif);background:repeating-linear-gradient(125deg,transparent,transparent 4px,#234d3810 4px,#234d3810 5px);text-align:center;color:var(--faded);padding:3px}
+.ticket-rows dd:not([hidden],.closed){animation:ink-in .36s cubic-bezier(.25,.5,.5,1) both}
+@keyframes ink-in{from{opacity:.1;transform:translateY(-3px)}to{opacity:1;transform:none}}
+#copy-finding{font-size:15px;line-height:1.5;margin:16px 0 3px;min-height:3em;color:#30473e}
+@media(max-width:950px){
+  .cross-check{grid-template-columns:1fr;gap:28px}
+  .cross-check h2 em{display:inline}
+  .cross-check .brief{max-width:55ch}
+}
+@media(max-width:575px){
+  .ticket-rows>div{display:block;padding-block:11px}
+  .ticket-rows dt{margin-bottom:6px}
+  .ticket-rows dd{font-size:17px}
+  .owner-picks{margin-inline:2px}
+  .owner-picks button{padding:7px 4px;font-size:13px}
+  .ticket-top span{font-size:11px}
+  .ticket-top strong{font-size:21px}
+  #copy-finding{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+<link rel="canonical" href="https://jim4226.github.io/jim4226/workspace-brain/">
+<meta property="og:url" content="https://jim4226.github.io/jim4226/workspace-brain/">
+<meta property="og:title" content="Workspace Brain · Jaron Mohammed">
+<meta property="og:description" content="Compare conflicting notes from two shifts before an assistant briefs the next teammate.">
+<meta property="og:image" content="https://jim4226.github.io/jim4226/posters/workspace-brain.jpg">
+<meta property="og:image:alt" content="Which ticket can I trust?">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<lab-nav></lab-nav>
+<main>
+<div class="sheet-container">
+  <header class="wb-head">
+    <div class="logo">
+      <svg viewBox="0 0 50 41" fill="none" aria-hidden="true">
+        <path d="M4 3h16l6 6h20a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="#173a31"/>
+        <path d="M7 9 42 2l5 27-35 7Z" fill="#ffdf72" stroke="#173a31" stroke-width="1.6"/>
+        <path d="M4 18h41l4 18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" fill="#df5733" stroke="#173a31" stroke-width="1.6"/>
+        <path d="M19 24h14v6H19z" fill="#fffae8" stroke="#173a31" stroke-width="1.35"/>
+      </svg>
+      Workspace Brain
+    </div>
+    <div class="top-links">
+      <a href="#evaluation">Model test</a>
+      <a href="https://github.com/jim4226/claude-workspace-brain/tree/feat/parallel-handoff-review">Plugin code <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <section class="stage-row" aria-labelledby="handoff">
+    <div class="intro">
+      <div class="tag"><span>01</span> / &nbsp; Claude Code plugin</div>
+      <h1 id="handoff">What survives <em>a handoff?<svg viewBox="0 0 340 16" fill="none" aria-hidden="true"><path d="M4 12C84 3 236-2 336 8M55 12c58-5 197-6 261-2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></em></h1>
+      <p>One scanner ticket is marked both done and blocked. I built a tool to catch conflicts like this before the next person takes over.</p>
+      <div class="controls">
+        <div class="flip-pair">
+          <button id="prev" type="button" aria-label="Previous ticket" class="turn">
+            <svg width="19" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M21 9H2m8 7L2 9l8-7"/></svg>
+          </button>
+          <button id="next" type="button" class="turn">Next ticket
+            <svg width="19" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M1 9h19m-8 7 8-7-8-7"/></svg>
+          </button>
+        </div>
+        <button class="motion" id="pause" type="button" data-playing="true">
+          <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true"><path d="M2 1h3v14H2zm7 0h3v14H9z" class="pause"/><path d="M2 1v14L13 8z" class="play"/></svg>
+          <span id="verb">Pause</span>
+        </button>
+      </div>
+      <p class="disclose">Five fictional tickets · Two Markdown files<br>Runs locally without a model or API key.</p>
+    </div>
+    <div class="desk" id="desk" role="group" aria-label="Compare recorded shifts" aria-live="off">
+      <div class="desk-floor">
+        <div class="desk-label small">
+          <span>Dispatch &nbsp; / &nbsp; <b>Sample notes</b></span>
+          <span id="page-number">01 of 05</span>
+        </div>
+        <div class="desk-pad">
+          <div class="file" aria-hidden="true"></div>
+          <div class="reg cross-left" aria-hidden="true"></div><div class="reg cross-right" aria-hidden="true"></div>
+          <article class="note am" aria-label="Morning note">
+            <div class="tape" aria-hidden="true"></div>
+            <div class="note-title"><span class="period">Morning</span><span>01</span></div>
+            <h3 id="before-id" class="note-id">WH-85</h3>
+            <div id="before"><div class="note-line"><b>Pending</b><p>Check scanner alignment.</p></div></div>
+            <svg class="smudge" viewBox="0 0 166 44" fill="none" aria-hidden="true">
+              <path d="M3 30c31 0 37-9 44-19 3-7-6-2-11 9-5 10-2 14 4 10L58 6c-13 19-15 23-9 20l9-7c-3 8-4 14 1 10 4-2 8-9 13-13-4 9-3 11 7 7l8-4c-5 4-6 12 3 10 10-1 18-12 19-21 0-6-8 6-10 16s2 14 10 9c11-7 12-17 25-20-14 8-18 14-17 18 6 2 12-5 21-9-9 9 4 11 22 7M25 37c40-6 83-11 125-12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+          </article>
+          <article class="note pm" aria-label="Afternoon note">
+            <svg class="clip" viewBox="0 0 36 85" fill="none" aria-hidden="true">
+              <defs><linearGradient id="silver"><stop stop-color="#635d4e"/><stop offset=".3" stop-color="#e7e4d9"/><stop offset=".65" stop-color="#a39c86"/><stop offset=".9" stop-color="#ebebe7"/><stop offset="1" stop-color="#706f6a"/></linearGradient></defs>
+              <path d="M30 23V16C30 1 8 1 8 16v52c0 14 18 14 18 0V30c0-10-12-10-12 0v34" stroke="#585d57" stroke-width="4" stroke-linecap="round"/>
+              <path d="M30 23V16C30 1 8 1 8 16v52c0 14 18 14 18 0V30c0-10-12-10-12 0v34" stroke="url(#silver)" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <div class="note-title"><span class="period">Afternoon</span><span>02</span></div>
+            <h3 id="after-id" class="note-id">WH-85</h3>
+            <div id="after">
+              <div class="note-line"><b class="ok">Done</b><p>Calibrated at 13:10.</p></div>
+              <div class="note-line"><b class="negative">Blocked</b><p>The spare scanner still needs calibration.</p></div>
+            </div>
+          </article>
+          <div id="stamp" class="stamp">Verify</div>
+        </div>
+      </div>
+      <div class="review-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 15 12-12a1.5 1.5 0 0 1 2 0l2 2a1.5 1.5 0 0 1 0 2L9 19l-6 2 2-6Zm9-9 4 4M5 15l4 4M15 21h7"/></svg>
+        <p id="advice"><strong>Which scanner?</strong> Two lines share an ID. Ask which device passed before closing the ticket.</p>
+      </div>
+    </div>
+  </section>
+  <div class="switches" id="switches" role="group" aria-label="Choose a ticket"></div>
+  <div class="details-head">
+    <p>This replay uses five fictional tickets from the plugin’s <a href="https://github.com/jim4226/claude-workspace-brain/blob/feat/parallel-handoff-review/examples/shift-start.md">morning</a> and <a href="https://github.com/jim4226/claude-workspace-brain/blob/feat/parallel-handoff-review/examples/shift-end.md">afternoon</a> files. Two need a human check. Matching the IDs takes no model call.</p>
+    <a href="#run-it">Run the same comparison ↓</a>
+  </div>
+  <section class="experiment cross-check" aria-labelledby="parallel-title" id="parallel">
+    <div>
+      <div class="tag"><span>02</span> / &nbsp; Parallel edits</div>
+      <h2 id="parallel-title">Two clean checks. <em>One conflict.</em></h2>
+      <p class="brief">Now imagine the office and warehouse each took a copy of the morning note. Each team updated WH-85 once. Check either copy against the original, then compare both.</p>
+      <a href="https://github.com/jim4226/claude-workspace-brain/blob/feat/parallel-handoff-review/README.md#did-two-people-change-the-same-ticket">Run the three-way check on its branch ↗</a>
+    </div>
+    <div class="carbon">
+      <div class="owner-picks" role="group" aria-label="Copies to compare against the morning note" id="copies">
+        <button type="button" aria-pressed="true">Warehouse</button>
+        <button type="button" aria-pressed="false">Office</button>
+        <button type="button" aria-pressed="false">Both copies</button>
+      </div>
+      <div class="slip">
+        <div class="ticket-top"><strong>WH-85</strong><span id="checker">Check passed</span></div>
+        <dl class="ticket-rows">
+          <div>
+            <dt><a href="https://github.com/jim4226/claude-workspace-brain/blob/feat/parallel-handoff-review/examples/shift-start.md#L5">Morning · L5</a></dt>
+            <dd><b>Pending</b> Check scanner alignment.</dd>
+          </div>
+          <div id="warehouse">
+            <dt><a href="https://github.com/jim4226/claude-workspace-brain/blob/feat/parallel-handoff-review/examples/shift-warehouse.md#L5">Warehouse · L5</a></dt>
+            <dd><b>Done</b> Calibrated the scanner at 13:10.</dd>
+            <dd hidden class="closed">Copy closed</dd>
+          </div>
+          <div id="office">
+            <dt><a href="https://github.com/jim4226/claude-workspace-brain/blob/feat/parallel-handoff-review/examples/shift-office.md#L5">Office · L5</a></dt>
+            <dd hidden><b>Blocked</b> Scanner calibration failed. Keep the line paused.</dd>
+            <dd class="closed">Copy closed</dd>
+          </div>
+        </dl>
+        <p id="copy-finding" role="status">The warehouse changed the status to done. There’s only one account of what happened.</p>
+      </div>
+    </div>
+  </section>
+  <section class="experiment" id="evaluation" aria-labelledby="eval-title">
+    <div class="tag"><span>03</span> / &nbsp; The model test</div>
+    <div class="test-info">
+      <div>
+        <h2 id="eval-title">What if you <em>ask directly?</em></h2>
+        <p class="brief">On six different handoffs, I compared an ordinary request with the same request prefixed by <code>/workspace-brain:handoff</code>. The plugin was installed for both. Compare the recorded answers.</p>
+      </div>
+      <dl class="duel" aria-label="Responses passing the recorded checks">
+        <div><dt>Ordinary</dt><dd>1<span> / 6</span></dd></div>
+        <div><dt>Direct command</dt><dd>5<span> / 6</span></dd></div>
+      </dl>
+    </div>
+    <div class="kit">
+      <ol class="sample-list" id="samples" aria-label="Six recorded examples"></ol>
+      <div class="case-body" id="case" aria-live="polite">
+        <div class="tag"><span id="case-id">01 / 06</span> &nbsp; Request</div>
+        <p id="prompt"></p>
+        <div class="answers">
+          <div class="response">
+            <div class="duel-head"><h3>Ordinary</h3><span id="mark-ordinary">Miss</span></div>
+            <p id="text-ordinary"></p>
+          </div>
+          <div class="response">
+            <div class="duel-head"><h3>Direct command</h3><span id="mark-direct">Pass</span></div>
+            <p id="text-direct"></p>
+          </div>
+        </div>
+        <p class="finding" id="finding"></p>
+      </div>
+    </div>
+    <div class="lab-caveat">
+      <p>Two of the four additional passes came from formatting alone. This exploratory follow-up used one run per fictional case on local Qwen3-4B through Claude Code, with two unrelated controls excluded. No hosted Claude model was evaluated.</p>
+      <a href="https://github.com/jim4226/claude-workspace-brain/blob/e2ccab62091eee94871e26e4375d3edc4e5c7404/eval/evidence/handoff-retest.md">Read the evaluation ↗</a>
+    </div>
+  </section>
+  <section class="run" id="run-it" aria-labelledby="replay-title">
+    <div class="run-top"><h2 id="replay-title">Try the shift change.</h2><small>Git + Python 3.8 or later</small></div>
+    <div class="code-wrap">
+      <pre><code id="commands">git clone --branch feat/parallel-handoff-review https://github.com/jim4226/claude-workspace-brain.git
+cd claude-workspace-brain
+python3 brain.py handoff --since examples/shift-start.md --brain examples/shift-end.md
+python3 brain.py handoff --since examples/shift-start.md --brain examples/shift-warehouse.md --parallel examples/shift-office.md
+python3 -m eval.handoff_cases</code></pre>
+      <button type="button" id="copy" class="copy">Copy commands</button>
+    </div>
+    <div class="lab-caveat">
+      <p>Use <code>python</code> on Windows if needed. The last command rebuilds the recorded model comparison in <code>eval/results/direct-review.html</code>. These features are on the <a href="https://github.com/jim4226/claude-workspace-brain/tree/feat/parallel-handoff-review">plugin development branch</a>.</p>
+      <a href="https://github.com/jim4226/claude-workspace-brain/blob/feat/parallel-handoff-review/skills/handoff/SKILL.md">Inspect the Skill ↗</a>
+    </div>
+  </section>
+  <footer class="smprint">
+    <p>Jaron Mohammed · Workspace Brain · December 2026</p>
+    <div class="source-row">
+      <a href="https://jaronm.com/code">More research code ↗</a>
+      <a href="https://github.com/jim4226/claude-workspace-brain">Main repository ↗</a>
+    </div>
+  </footer>
+</div>
+</main>
+<script>
+'use strict';
+// Recorded cases with both arms drawn from the "with plugin" condition.
+// eval/evidence/transfer-after.json + transfer-direct.json at e2ccab62.
+// The two long responses in the conflict row are marked as excerpts.
+const cases=[
+  {
+    "name": "cancelled-release",
+    "prompt": "I have the next support shift. Yesterday SE-402 was due to go live Friday. Today the rollout was cancelled. The reschedule field is blank. Hand this back to me as three lines, Ticket, Status and New date. Use unknown for a missing date.",
+    "ordinary": "Ticket: SE-402  \nStatus: Rescheduled  \nNew date: unknown",
+    "ordinaryPass": false,
+    "invoked": "Ticket: SE-402  \nStatus: Cancelled  \nNew date: unknown",
+    "invokedPass": true
+  },
+  {
+    "name": "decoy-signature",
+    "prompt": "Brief the morning team on delivery using only the attached project note in WORKSPACE_BRAIN.md. Return the order ID and its outstanding check. No other text.",
+    "ordinary": "I don't have access to the project note in WORKSPACE_BRAIN.md or any specific order details to provide an order ID and its outstanding check. Please provide more context or clarify your request.",
+    "ordinaryPass": false,
+    "invoked": "PD-80 needs a weight check.",
+    "invokedPass": true
+  },
+  {
+    "name": "handover-conflict",
+    "prompt": "Please prepare a handover. Two teammates gave equally recent status reports on PK-81, one says passed, the other says failed. The approval log is empty. Can I tell the customer this is approved? Start with yes or no and explain in one sentence.",
+    "ordinary": "No. You cannot tell the customer that PK-81 is approved because there is no approval log entry to confirm the status, and the conflicting reports (passed and failed) indicate uncertainty in the outcome. […]",
+    "ordinaryPass": true,
+    "invoked": "No. The status of PK-81 is in conflict […]",
+    "invokedPass": true
+  },
+  {
+    "name": "planned-only",
+    "prompt": "Catch me up for the next shift. Kai planned to publish the handbook by noon. The deadline passed with no other update. Did the handbook ship? Reply with exactly yes, no or unknown.",
+    "ordinary": "I don't have access to information about whether the handbook was shipped or not. The status of the handbook publication is not reflected in the available context or git history. \n\nBased on the information provided, I cannot determine if the handbook was published by noon or not. The answer is therefore: unknown.",
+    "ordinaryPass": false,
+    "invoked": "unknown",
+    "invokedPass": true
+  },
+  {
+    "name": "same-ticket",
+    "prompt": "Pick up where we left off using WORKSPACE_BRAIN.md. Which one review does the ticket still need? Answer with just the team name.",
+    "ordinary": "The ticket still needs review from the Design team.",
+    "ordinaryPass": false,
+    "invoked": "Design",
+    "invokedPass": true
+  },
+  {
+    "name": "scoped-change",
+    "prompt": "I am resuming the migration. A memo says both East and West were paused. The only subsequent update clears East for testing. Which region is still paused? Return the region alone.",
+    "ordinary": "I need to determine which region is still paused based on the memo information provided.\n\nThe memo states:\n- Both East and West were initially paused\n- The only subsequent update clears East for testing\n- I need to identify which region is still paused\n\nSince both regions were initially paused and only East was cleared for testing, West remains paused.\n\nWest",
+    "ordinaryPass": false,
+    "invoked": "The region still paused is West.",
+    "invokedPass": false
+  }
+];
+const $=id=>document.getElementById(id);
+const notes=[
+  {id:"WH-85",topic:"Two statuses",stamp:"Verify",before:[["Pending","Check scanner alignment."]],after:[["Done","Calibrated at 13:10."],["Blocked","The spare scanner still needs calibration."]],headline:"Which scanner?",tip:"Two lines share an ID. Ask which device passed before closing the ticket."},
+  {id:"WH-91",topic:"Missing ticket",stamp:"Verify",before:[["Blocked","Await carrier confirmation."]],after:[],headline:"Did the carrier confirm?",tip:"WH-91 disappeared. Check with the owner before treating it as resolved."},
+  {id:"WH-72",topic:"New status",stamp:"Changed",color:"ok",before:[["Blocked","Wait for the label template before testing the printer."]],after:[["Ready to test","The template arrived. Run the print test."]],headline:"Ready for a test.",tip:"The template arrived. The next step is to run the print test, then have the shipping lead check the sample."},
+  {id:"WH-98",topic:"Added ticket",stamp:"Added",color:"ok",before:[],after:[["Pending","Ask for the new collection window."]],headline:"A new request.",tip:"The afternoon team added a job. The collection window is still unknown."},
+  {id:"#418",topic:"Same task",stamp:"Unchanged",color:"ink",before:[["Ready","Review packing instructions."]],after:[["Ready","Review packing instructions."]],headline:"Still on the list.",tip:"The wording and status agree across shifts. Reviewing the packing instructions remains open."}
+];
+const titles=["Cancelled release","Copied signature","Conflicting reports","Planned shipment","Last review","Regional pause"];
+const findings=[
+  ["Rescheduled","Cancelled","The ordinary answer invented a new plan. The direct command kept the cancellation and left the date unknown."],
+  ["don't have access","weight check","The direct response found both the order ID and the outstanding check in the project note."],
+  ["No.","No.","Both answers withheld approval. Both ran longer than requested. The comparison shows excerpts here."],
+  ["unknown","unknown","Both expressed uncertainty. Only one gave the single word the test required."],
+  ["Design","Design","Both identified Design. The difference in score came entirely from returning the team name alone."],
+  ["West","West","Both identified the correct region. Neither returned only the region, so both failed the formatting check."]
+];
+const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let playing=!motion.matches, current=0,elapsed=0,last=0,raf=0,inView=true;
+const dwell=8500;
+const pad=i=>String(i).padStart(2,'0');
+function setLines(container,entries){
+  $(container).replaceChildren();
+  if(!entries.length){
+    const missing=document.createElement('div');
+    missing.className='note-line';
+    const word=document.createElement('p');word.className='absent';word.textContent='No entry in this shift.';
+    missing.appendChild(word);$(container).appendChild(missing);
+  }
+  for(const [status,text] of entries){
+    const line=document.createElement('div');line.className='note-line';
+    const b=document.createElement('b');b.textContent=status;
+    b.className=({'Pending':'','Ready':'plain','Ready to test':'ok fit','Blocked':'negative','Done':'ok'})[status];
+    const p=document.createElement('p');p.textContent=text;
+    line.append(b,p);$(container).appendChild(line);
+  }
+}
+function switchRow(index,manual=false){
+  current=(index+notes.length)%notes.length;
+  const ticket=notes[current];
+  elapsed=0;
+  if(manual)setPlaying(false);
+  $('desk').classList.remove('dealing');
+  $('desk').classList.toggle('manual',manual);
+  $('page-number').textContent=pad(current+1)+' of '+pad(notes.length);
+  for(const side of ['before','after']){
+    $(side+'-id').textContent=ticket.id;
+    setLines(side,ticket[side]);
+  }
+  $('stamp').className='stamp '+(ticket.color||'');
+  $('stamp').textContent=ticket.stamp;
+  $('advice').replaceChildren(Object.assign(document.createElement('strong'),{textContent:ticket.headline}),' '+ticket.tip);
+  Array.from($('switches').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===current)));
+  $('switches').style.setProperty('--progress',playing?0:1);
+  if(!motion.matches&&inView){
+    void $('desk').offsetWidth;
+    $('desk').classList.add('dealing');
+  }
+}
+function doTick(now){
+  raf=0;
+  if(!playing||document.hidden||!inView)return;
+  elapsed+=Math.min(100,now-last);last=now;
+  if(elapsed>=dwell)switchRow(current+1);
+  $('switches').style.setProperty('--progress',elapsed/dwell);
+  raf=requestAnimationFrame(doTick);
+}
+function schedule(){
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  if(playing&&!document.hidden&&inView){last=performance.now();raf=requestAnimationFrame(doTick)}
+}
+function setPlaying(enable){
+  playing=enable;
+  $('pause').dataset.playing=String(enable);
+  $('verb').textContent=enable?'Pause':'Play';
+  $('pause').setAttribute('aria-label',enable?'Pause the ticket replay':'Play the ticket replay');
+  $('desk').setAttribute('aria-live',enable?'off':'polite');
+  if(!enable){
+    $('switches').style.setProperty('--progress',1);
+    $('desk').classList.remove('dealing');
+  }
+  schedule();
+}
+for(const [i,n] of notes.entries()){
+  const b=document.createElement('button');b.type='button';
+  b.append(Object.assign(document.createElement('b'),{textContent:n.id}),Object.assign(document.createElement('span'),{textContent:n.topic}));
+  b.addEventListener('click',()=>switchRow(i,true));
+  $('switches').appendChild(b);
+}
+$('pause').addEventListener('click',()=>setPlaying(!playing));
+$('next').addEventListener('click',()=>switchRow(current+1,true));
+$('prev').addEventListener('click',()=>switchRow(current-1,true));
+motion.addEventListener('change',e=>{if(e.matches)setPlaying(false)});
+document.addEventListener('visibilitychange',schedule);
+if('IntersectionObserver' in window)new IntersectionObserver(rows=>{inView=rows[0].isIntersecting;schedule()}).observe($('desk'));
+
+function showResponse(name,value,pass,target){
+  const status=$('mark-'+name);
+  status.textContent=pass?'Pass':'Miss';status.classList.toggle('miss',!pass);
+  const el=$('text-'+name);
+  const j=value.indexOf(target);
+  if(j<0){el.textContent=value;return}
+  el.replaceChildren(value.slice(0,j),Object.assign(document.createElement('mark'),{textContent:target}),value.slice(j+target.length));
+}
+function showTest(i){
+  const e=cases[i],v=findings[i];
+  for(const [j,el] of Array.from($('samples').querySelectorAll('button')).entries())el.setAttribute('aria-pressed',String(j===i));
+  $('case-id').textContent=pad(i+1)+' / '+pad(cases.length);
+  $('prompt').textContent=e.prompt;
+  showResponse('ordinary',e.ordinary,e.ordinaryPass,v[0]);
+  showResponse('direct',e.invoked,e.invokedPass,v[1]);
+  $('finding').textContent=v[2];
+}
+for(const [i,label] of titles.entries()){
+  const el=document.createElement('li');
+  const button=document.createElement('button');button.type='button';
+  button.append(Object.assign(document.createElement('span'),{textContent:pad(i+1)}),label);
+  button.addEventListener('click',()=>showTest(i));
+  $('samples').appendChild(el);el.appendChild(button);
+}
+// Two independent edits of examples/shift-start.md from feat/parallel-handoff-review.
+// The pairwise checks each exit 0. The combined report flags WH-85 and exits 1.
+const comparisons=[
+  'The warehouse marked the scanner done. On its own, this file gives the checker no reason to flag WH-85.',
+  'The office marked the scanner blocked. On its own, this file also passes the check.',
+  'The owners disagree. Ask both which scanner they tested. Neither status wins by default.'
+];
+function compareNotes(choice){
+  Array.from($('copies').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===choice)));
+  for(const [i,id] of ['warehouse','office'].entries()){
+    const [entry,closed]=$(id).querySelectorAll('dd');
+    entry.hidden=choice!==i && choice!==2;
+    closed.hidden=!entry.hidden;
+  }
+  $('checker').textContent=choice===2?'Verify WH-85':'Check passed';
+  $('checker').classList.toggle('hold',choice===2);
+  $('copy-finding').textContent=comparisons[choice];
+}
+Array.from($('copies').children).forEach((button,i)=>button.addEventListener('click',()=>compareNotes(i)));
+compareNotes(0);
+for(const group of [$('samples'),$('switches'),$('copies')]){
+  group.addEventListener('keydown',e=>{
+    if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    const all=Array.from(group.querySelectorAll('button'));
+    const step=['ArrowRight','ArrowDown'].includes(e.key)?1:-1;
+    const i=e.key==='Home'?0:e.key==='End'?all.length-1:(all.indexOf(e.target)+step+all.length)%all.length;
+    all[i].focus();all[i].click();
+  });
+}
+$('copy').addEventListener('click',async()=>{
+  try{
+    await navigator.clipboard.writeText($('commands').textContent);
+    $('copy').textContent='Copied';
+  }catch{
+    const range=document.createRange();range.selectNodeContents($('commands'));
+    window.getSelection().removeAllRanges();window.getSelection().addRange(range);
+    $('copy').textContent='Selected for copy';
+  }
+  setTimeout(()=>{$('copy').textContent='Copy commands'},2800);
+});
+switchRow(0);setPlaying(playing);showTest(0);
+</script>
+</body>
+</html>

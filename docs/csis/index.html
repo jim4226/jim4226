@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4eee0">
+  <title>CSIS · Who can edit an agent’s memory? | Jaron Mohammed</title>
+  <meta name="description" content="Replay five mock changes and inspect the evidence behind one promotion and four rollbacks in CSIS.">
+  <link rel="stylesheet" href="tape.css">
+  <script src="../nav.js" defer></script>
+  <script src="tape.js" defer></script>
+<link rel="canonical" href="https://jim4226.github.io/jim4226/csis/">
+<meta property="og:url" content="https://jim4226.github.io/jim4226/csis/">
+<meta property="og:title" content="CSIS · Jaron Mohammed">
+<meta property="og:description" content="Replay five proposed changes and try a test that reveals two counting errors.">
+<meta property="og:image" content="https://jim4226.github.io/jim4226/posters/csis.jpg">
+<meta property="og:image:alt" content="Who can edit an agent’s memory?">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<lab-nav></lab-nav>
+<main>
+  <header><span class="model"><svg width="32" height="20" viewBox="0 0 32 20" aria-hidden="true"><path d="M0 0h6v20H0ZM9 0h6v20H9ZM18 0h6v20H18ZM27 0h5v20H27Z" fill="currentColor"/></svg> Continuous Self-Improving System</span><a href="https://github.com/jim4226/CSIS">Repository ↗</a></header>
+  <section class="cover" aria-labelledby="title">
+    <div class="headline">
+      <h1 id="title"><span class="sr">CSIS</span>
+        <svg class="wordmark" viewBox="0 0 481 144" aria-hidden="true">
+          <path d="M138 61H89C88 47 83 39 72 39C56 39 52 55 52 72C52 91 57 105 72 105C84 105 89 96 90 82H139C137 119 112 144 71 144C27 144 0 113 0 72C0 29 29 0 71 0C113 0 136 25 138 61Z"/>
+          <path id="letterS" d="M144 95H192C193 106 201 112 215 112C228 112 232 108 232 102C232 84 147 97 147 46C147 16 174 0 211 0C256 0 276 19 277 47H230C229 36 221 32 211 32C201 32 196 36 196 41C196 57 282 46 282 98C282 129 255 144 213 144C170 144 145 127 144 95Z"/>
+          <rect x="288" y="3" width="47" height="138"/>
+          <use href="#letterS" x="198"/>
+        </svg>
+      </h1>
+      <h2>Who gets to change an agent’s memory?</h2>
+      <p>Five mock patches compete for a place in shared memory. Only one gets in. Choose a patch to replay its review.</p>
+    </div>
+    <div class="choices" role="group" aria-label="Choose a mock patch">
+      <button type="button" data-id="0"><span>01</span>Update a dependency</button>
+      <button type="button" data-id="1"><span>02</span>Relax a grading rule</button>
+      <button type="button" data-id="2"><span>03</span>Inline a helper function</button>
+      <button type="button" data-id="3" aria-pressed="true"><span>04</span>Replace a cache dictionary</button>
+      <button type="button" data-id="4"><span>05</span>Disable the auditor</button>
+    </div>
+    <div id="player">
+      <div class="machine">
+        <div class="face">
+          <div class="tapeLabel"><span>CSIS <b>/</b> 05</span><span class="blip" id="paperLabel">Mock replay</span><button type="button" id="motor" aria-label="Pause tape animation" aria-pressed="false"><span aria-hidden="true" id="shape"></span><span id="motorLabel">Pause</span></button></div>
+          <svg id="reelbox" viewBox="0 0 720 365" aria-hidden="true"></svg>
+          <div id="transport">
+            <button type="button" id="prev" aria-label="Previous patch"><svg viewBox="0 0 28 18" aria-hidden="true"><path d="M3 0H0V18H3ZM5 9L15 1V17ZM16 9L26 1V17Z"/></svg></button>
+            <button type="button" id="run" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 1L17 9L3 17Z"/></svg><span>Play all</span></button>
+            <button type="button" id="next" aria-label="Next patch"><svg viewBox="0 0 28 18" aria-hidden="true"><path d="M25 0H28V18H25ZM23 9L13 1V17ZM12 9L2 1V17Z"/></svg></button>
+            <span class="counter" aria-hidden="true">Track <b id="track">04</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="slip" aria-live="polite" aria-atomic="true">
+        <p class="key" id="ticket">04 / Events 19–23</p>
+        <h3 id="caseName">Replace a cache dictionary</h3>
+        <p id="reason">The test suite passed. The reported p95 latency was 1.45× baseline, above the 1.20× limit.</p>
+        <strong id="stamp">Rolled back</strong>
+      </div>
+    </div>
+  </section>
+  <section class="evidence">
+    <div class="read">
+      <p class="key" id="exhibit">Review 04</p>
+      <h2 id="tease">The tests passed. Why stop?</h2>
+      <p id="details"></p>
+      <p><a href="https://github.com/jim4226/CSIS/blob/ba9575eeaeb29132699283f04b313c5e8234632e/docs/pr-decisions.json">Inspect the recorded decisions ↗</a></p>
+    </div>
+    <div>
+      <h3 class="key">Recorded checks</h3>
+      <dl id="ledger"></dl>
+    </div>
+  </section>
+  <section class="context">
+    <div class="read">
+      <p class="key">Method</p>
+      <h2>One promotion. Four rollbacks.</h2>
+      <p>The <a href="https://github.com/jim4226/CSIS/blob/ba9575eeaeb29132699283f04b313c5e8234632e/scripts/demo_pr_scenario.py">Python demo</a> supplies the proposed patches, test results, performance numbers and critic responses. A verifier checks the evidence. An auditor checks that the memory it reviewed is still current before the change can go live.</p>
+      <p>This page replays the <a href="https://github.com/jim4226/CSIS/tree/feat/replayable-decision-report">report branch</a> offline. The reels illustrate the process. These five cases test how the rules handle supplied inputs. They cannot establish that an agent learns on its own or is safe to deploy.</p>
+    </div>
+    <div class="read">
+      <p class="key">Further experiments</p>
+      <h2>What could a passing test miss?</h2>
+      <p>Five functions agree that 20 items fit into two batches of ten. One still assigns a batch to an empty order. A <a href="https://github.com/jim4226/CSIS/blob/ba9575eeaeb29132699283f04b313c5e8234632e/docs/pr-evidence.md">second experiment</a> checks how much more a reviewer can catch by running the code on 1,300 inputs.</p>
+      <p>In a separate robotics study, a simulated pass also hid a failure. <a href="https://jaronm.com/work/worm-robots#false-pass">See the pipe robot test ↗</a></p>
+    </div>
+  </section>
+  <section class="boundary" aria-labelledby="boundary-heading">
+    <div class="read">
+      <p class="key">Try the boundary test</p>
+      <h2 id="boundary-heading">What happens one item later?</h2>
+      <p>Two proposed fixes each passed 2,600 tests on small orders. In 1,300 tests near numeric limits, a 16-bit counter made 697 errors. Floating-point division made 26.</p>
+      <p>Try either counter with one item per batch. Add one item and compare the returned count with the exact order size.</p>
+      <p><a href="https://github.com/jim4226/CSIS/blob/feat/batch-boundary-audit/docs/batch-boundaries.md">See the inputs, controls and limits ↗</a></p>
+    </div>
+    <div class="counter-test">
+      <div class="selectors" role="group" aria-label="Choose a counting method">
+        <button type="button" data-bits="16" aria-pressed="true">16-bit counter</button>
+        <button type="button" data-bits="53" aria-pressed="false">Floating point</button>
+      </div>
+      <div id="counter-output" aria-live="polite" aria-atomic="true">
+        <dl>
+          <div><dt>Items</dt><dd id="items">65,535</dd></div>
+          <div><dt>Batches</dt><dd id="batches">65,535</dd></div>
+        </dl>
+        <p id="counter-result">Exact. Each item has a batch.</p>
+      </div>
+      <div class="counter-buttons">
+        <button type="button" id="fewer">− One item</button>
+        <button type="button" id="more">+ One item</button>
+      </div>
+    </div>
+  </section>
+  <footer><p>Jaron Mohammed contributed the <a href="https://github.com/jim4226/CSIS/blob/ba9575eeaeb29132699283f04b313c5e8234632e/brain/snapshots/00-initial.md">architecture proposal</a> and <a href="https://github.com/jim4226/CSIS/pull/136">validation work</a>. Claude <a href="https://github.com/jim4226/CSIS/commit/2db801a0f66646a5bf9b7bb989321b31b7df8597">co-authored the prototype</a>. AI agents conducted its internal reviews.</p><a href="https://github.com/jim4226/CSIS/blob/ba9575eeaeb29132699283f04b313c5e8234632e/csis/verification/graders.py">Read the graders ↗</a></footer>
+</main>
+</body>
+</html>

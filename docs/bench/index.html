@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111918">
+  <title>Bench · Which shell did you approve? | Jaron Mohammed</title>
+  <meta name="description" content="Move two prototypes and compare how a camera position and a persistent tracker ID route a simulated thumbs-up.">
+  <link rel="stylesheet" href="bench.css">
+  <script src="../nav.js" defer></script>
+  <script src="bench.js" defer></script>
+<link rel="canonical" href="https://jim4226.github.io/bench-eeg-camera-workbench/">
+<meta property="og:url" content="https://jim4226.github.io/bench-eeg-camera-workbench/">
+<meta property="og:title" content="Bench · Jaron Mohammed">
+<meta property="og:description" content="Try a simulated approval after the prototypes cross and see why a vote between readings should wait.">
+<meta property="og:image" content="https://jim4226.github.io/jim4226/posters/bench.jpg">
+<meta property="og:image:alt" content="Which shell did you approve?">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<lab-nav></lab-nav>
+<main>
+  <div class="frame">
+    <header class="rail">
+      <p><svg class="mark" viewBox="0 0 34 24" width="31" height="22" aria-hidden="true"><path d="M0 0h20v5H5v14h15v5H0zm9 9h20V0h5v24h-5V14H9z"/></svg> Design review <span>/</span> Bench</p>
+      <a href="https://jim4226.github.io/bench-eeg-camera-workbench/">Full site <span aria-hidden="true">↗</span></a>
+    </header>
+    <section class="lab" aria-labelledby="title">
+      <div class="intro">
+        <p class="mono eyebrow"><i></i> Interactive replay</p>
+        <h1 id="title">Bench<span>.</span></h1>
+        <h2>Which shell did<br class="wide"> you approve?</h2>
+        <p class="lede" id="intro">Two prototypes trade places. Does your thumbs-up follow the object or the side of the table?</p>
+      </div>
+      <figure id="stage">
+        <div class="display">
+          <div class="station mono" aria-hidden="true"><span class="dot"></span> Desk camera <span id="frameName"> / Start</span></div>
+          <button id="pause" class="toggle" type="button" aria-pressed="false" aria-label="Pause animation">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path id="icon" fill="currentColor" d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg><span>Pause</span>
+          </button>
+          <svg id="desk" viewBox="0 0 800 550" role="group" aria-label="Two illustrated shell prototypes. Choose the one you mean to approve."></svg>
+          <div class="instrument mono" aria-hidden="true"><span id="which">Selected · B</span><span id="sample">Simulated input</span></div>
+        </div>
+        <figcaption id="caption">Pick a shell in the scene, swap the pair, then vote. Each vote starts a separate trial.</figcaption>
+      </figure>
+      <div class="actions">
+        <div class="modes" role="group" aria-label="Replay mode">
+          <button type="button" id="follow" aria-pressed="true">Follow a shell</button>
+          <button type="button" id="timing" aria-pressed="false">Timing test</button>
+        </div>
+        <div class="primary" id="normalActions">
+          <button type="button" id="swap"><svg width="21" height="19" viewBox="0 0 22 20" aria-hidden="true"><path d="M2 5h17l-4-4M20 15H3l4 4" stroke="currentColor" stroke-width="2" fill="none"/></svg> Swap shells</button>
+          <button type="button" id="vote"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19V9l4-4 1-4q4 0 3 5L15 9h5q2 0 2 3l-2 7q-.5 2-3 2h-5L8 19ZM3 10h3v10H3z" stroke-linejoin="round" stroke-width="1.7" fill="none" stroke="currentColor"/></svg> <span id="voteLabel">Approve B</span></button>
+        </div>
+        <button type="button" id="advance" hidden>
+          <span id="stepCount" class="mono">01 / 03</span>
+          <span id="advanceLabel">Vote now</span>
+          <svg width="21" height="19" viewBox="0 0 22 20" aria-hidden="true"><path d="M2 10H20L13 3M20 10L13 17" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+        </button>
+        <div class="hint"><span id="instruction">Shell B starts on the right.</span><button type="button" id="reset">Reset</button></div>
+      </div>
+    </section>
+    <div id="status" class="sr" role="status"></div>
+    <section class="comparison" aria-label="Approval comparison">
+      <div class="readout"><div class="mono label"><i></i><b id="mainLabel">Main branch</b><span id="mainMethod">Desk position</span></div><div class="outcome" id="mainResult">Awaiting vote</div></div>
+      <div class="readout"><div class="mono label"><i></i><b id="fixLabel">Fix branch</b><span id="fixMethod">Tracker ID</span></div><div class="outcome" id="fixResult">Awaiting vote</div></div>
+      <div class="note" id="interpretation"><b>The test.</b> Both approaches see the same confident gesture. Only the way they identify the shell changes.</div>
+    </section>
+  </div>
+
+  <article>
+    <section>
+      <p class="mono num">01 / The crossing</p>
+      <h2>When left stops meaning A.</h2>
+      <p>The <a href="https://github.com/jim4226/bench-eeg-camera-workbench/blob/c4d8f6304a5b34b21f9a2ceebafdc3127063da34/backend/desk.py">original code</a> sorts the camera detections from left to right on every frame. After a swap, it still assigns the left side to A. On the <a href="https://github.com/jim4226/bench-eeg-camera-workbench/tree/fix/guard-stale-approvals">fix branch</a>, the first clear view pairs each camera ID with a shell. That pairing survives a crossing if the camera keeps the same IDs.</p>
+      <p>Cover a shell and its track can disappear. The <a href="https://github.com/jim4226/bench-eeg-camera-workbench/blob/d14d2702f078c053866023a31738f8d0d7f5c90d/tests/test_decisions.py">regression test</a> checks that a vote on a missing target remains unresolved.</p>
+      <p>Both shells can stay visible and still trade places before the next attention reading. A <a href="https://github.com/jim4226/bench-eeg-camera-workbench/blob/fix/guard-stale-approvals/README.md#what-if-a-thumb-goes-up-between-frames">follow-up check</a> discards the old reading if the target changed. In the timing test, the first vote stays unresolved even after a fresh reading arrives.</p>
+    </section>
+    <section>
+      <p class="mono num">02 / The instrument</p>
+      <h2>What a vote can tell us.</h2>
+      <p>Bench combines a desk camera, a gesture recognizer and a Muse headband. This illustration supplies the intended side and holds the <a href="https://github.com/jim4226/bench-eeg-camera-workbench/blob/main/backend/eeg/metrics.py">score</a> at 80 so either rule can promote a shell. It uses no camera or EEG and changes no design record.</p>
+      <p>Blinks, alpha power and head movement contribute to the score. We haven’t validated it as a measure of workload. The left/right estimate can also miss where someone is looking.</p>
+    </section>
+  </article>
+  <footer>
+    <div class="credit">
+      <b>Founders, Inc. hackathon · July 2026</b>
+      <p>Jaron Mohammed integrated the system. Alper Sametoglu built gesture recognition and the reject flow. Claude assisted with the EEG pipeline, phone camera and mock votes. <a href="https://github.com/jim4226/bench-eeg-camera-workbench/tree/fix/guard-stale-approvals#readme">Project credits ↗</a></p>
+    </div>
+    <div class="links"><a href="https://jim4226.github.io/bench-eeg-camera-workbench/#hardware">55-second hardware video ↗</a><a href="https://jim4226.github.io/bench-eeg-camera-workbench/record.html">Try the decision log ↗</a><a href="https://jaronm.com/robotics#hand">Related work · Drive the robotic hand ↗</a></div>
+  </footer>
+</main>
+</body>
+</html>
