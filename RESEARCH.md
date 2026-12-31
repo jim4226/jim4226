@@ -59,9 +59,9 @@ The Atlas uses separate cohorts for ECG, MRI and CT. Each modality has its own q
 
 **About the animated knee on my profile.** The two stops on the brace were 40° and 70°. I animated the return to exactly 40° to illustrate the target. Each volunteer had to find that angle by feel. The motion here is an illustration, and its timing is scripted.
 
-I rendered the right femur, tibia and fibula in Blender using [OpenSim gait2392](https://github.com/opensim-org/opensim-models) by Delp et al. (1990), with Anderson and Pandy (1999, 2001), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). I used the [adapted meshes from my site](https://jaronm.com/projects/movement/skeleton/README.txt), smoothed the surfaces, applied the model’s flexion-dependent tibial translations and added an angle scale. The profile also shows a [simulated H1 walk](research/h1/) and a [CT segmentation](research/atlas/).
+I rendered the right femur, tibia and fibula in Blender using [OpenSim gait2392](https://github.com/opensim-org/opensim-models) by Delp et al. (1990), with Anderson and Pandy (1999, 2001), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). I used the [adapted meshes from my site](https://jaronm.com/projects/movement/skeleton/README.txt), smoothed the surfaces, applied the model’s flexion-dependent tibial translations and added a virtual dial. The [Blender scene builder and film](research/flexion/) show how each degree maps to a pose. In [Biomech Teleop](docs/biomech-teleop/), select Gauge and cut the camera to compare that dial with the estimate and last camera reading. The profile also shows a [simulated H1 walk](research/h1/) and a [CT segmentation](research/atlas/).
 
-I use Claude and Codex to help implement, test and document projects. The research artifacts linked above distinguish analysis, recorded results, synthetic inputs and future work. The gallery itself is static. Open [docs/index.html](docs/index.html) locally or serve the `docs` folder. The app needs no tokens, cameras, model downloads or accounts. The posters are clips of the interactive pages. Font licenses accompany the files.
+I use Claude and Codex to help implement, test and document projects. The research artifacts linked above distinguish analysis, recorded results, synthetic inputs and future work. The gallery itself is static. Open [docs/index.html](docs/index.html) locally or serve the `docs` folder. The app needs no tokens, cameras, model downloads or accounts. The [film notes](docs/posters/README.md) describe each simulation, recording or replay, including the sources of all 24 key frames. Font licenses accompany the files.
 
 ```sh
 python research/h1/test_compare.py
@@ -72,10 +72,13 @@ python -m http.server 8000 --bind 127.0.0.1 --directory docs
 Optional browser checks use Node 22+ with Playwright and axe-core. From a fresh checkout run the following commands.
 
 ```sh
-npm install --no-save --no-package-lock --prefix checks playwright@1.62.1 axe-core@4.14.1
+npm install --no-save --no-package-lock --prefix checks playwright@1.66.1 axe-core@4.11.4
 npx --prefix checks playwright install chromium
 node checks/gallery.cjs
 node checks/gallery.cjs --axe
+node checks/nav.cjs --axe
+node checks/moments.cjs --axe
+node checks/gauge.cjs
 ```
 
-The first browser run opens the files offline. The second starts a temporary loopback server for the accessibility audit. Set `CHROME_PATH` to use an installed Chrome executable. Set `GALLERY_BASE` to the deployed gallery URL including its trailing slash to exercise the hosted pages.
+The first browser run opens the files offline. The second starts a temporary loopback server for the accessibility audit. The gauge and frame checks also use FFmpeg. Set `CHROME_PATH` to use an installed Chrome executable. Set `GALLERY_BASE` to the deployed gallery URL including its trailing slash to exercise the hosted pages.

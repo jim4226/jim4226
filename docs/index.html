@@ -12,6 +12,7 @@
 <meta property="og:url" content="https://jim4226.github.io/jim4226/"><meta name="twitter:card" content="summary_large_image">
 <meta property="og:image:alt" content="Jaron Mohammed’s simulated H1 walk, knee tracker and aorta reconstruction">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="index.css">
+<script defer src="moments.js"></script>
 <script defer src="index.js"></script>
 </head>
 <body>
@@ -22,30 +23,31 @@
 <main>
  <div class="heading">
    <h1>Experiments <em>in motion.</em></h1>
-   <p>I build robots and study how models learn. Here are eight experiments you can take apart yourself.</p>
+   <p>I build robots and study how models learn. Pick a project to replay the test, frame by frame.</p>
  </div>
  <div class="reader">
   <div class="list">
     <div class="rule"><span>Project index</span><span>01&thinsp;–&thinsp;08</span></div>
     <ol>
-      <li><a href="h1/index.html" data-slug="h1" aria-current="true"><span class="n">01</span><span>Humanoid walking</span><small>Robotics</small><i>↗</i></a></li>
-      <li><a href="weight-hive/index.html" data-slug="weight-hive"><span class="n">02</span><span>Weight Hive</span><small>Model editing</small><i>↗</i></a></li>
-      <li><a href="biomech-teleop/index.html" data-slug="biomech-teleop"><span class="n">03</span><span>Biomech Teleop</span><small>Sensor fusion</small><i>↗</i></a></li>
-      <li><a href="bench/index.html" data-slug="bench"><span class="n">04</span><span>Bench</span><small>Hardware</small><i>↗</i></a></li>
-      <li><a href="humanvector/index.html" data-slug="humanvector"><span class="n">05</span><span>HumanVector</span><small>ECG analysis</small><i>↗</i></a></li>
-      <li><a href="atlas/index.html" data-slug="atlas"><span class="n">06</span><span>Anatomy atlas</span><small>3D imaging</small><i>↗</i></a></li>
-      <li><a href="workspace-brain/index.html" data-slug="workspace-brain"><span class="n">07</span><span>Workspace Brain</span><small>Claude Code</small><i>↗</i></a></li>
-      <li><a href="csis/index.html" data-slug="csis"><span class="n">08</span><span>CSIS</span><small>Agent memory</small><i>↗</i></a></li>
+      <li><a href="h1/index.html" data-slug="h1"><span class="n">01</span><span class="handle"><img src="frames/h1-58.webp" width="260" height="182" alt=""><span>Humanoid walking</span></span><small>Robotics</small><i>↗</i></a></li>
+      <li><a href="weight-hive/index.html" data-slug="weight-hive"><span class="n">02</span><span class="handle"><img src="frames/weight-hive-155.webp" width="260" height="182" alt=""><span>Weight Hive</span></span><small>Model editing</small><i>↗</i></a></li>
+      <li><a href="biomech-teleop/index.html" data-slug="biomech-teleop"><span class="n">03</span><span class="handle"><img src="frames/biomech-teleop-94.webp" width="260" height="182" alt=""><span>Biomech Teleop</span></span><small>Sensor fusion</small><i>↗</i></a></li>
+      <li><a href="bench/index.html" data-slug="bench"><span class="n">04</span><span class="handle"><img src="frames/bench-15.webp" width="260" height="182" alt=""><span>Bench</span></span><small>Hardware</small><i>↗</i></a></li>
+      <li><a href="humanvector/index.html" data-slug="humanvector"><span class="n">05</span><span class="handle"><img src="frames/humanvector-100.webp" width="260" height="182" alt=""><span>HumanVector</span></span><small>ECG analysis</small><i>↗</i></a></li>
+      <li><a href="atlas/index.html" data-slug="atlas"><span class="n">06</span><span class="handle"><img src="frames/atlas-44.webp" width="260" height="182" alt=""><span>Anatomy atlas</span></span><small>3D imaging</small><i>↗</i></a></li>
+      <li><a href="workspace-brain/index.html" data-slug="workspace-brain"><span class="n">07</span><span class="handle"><img src="frames/workspace-brain-17.webp" width="260" height="182" alt=""><span>Workspace Brain</span></span><small>Claude Code</small><i>↗</i></a></li>
+      <li><a href="csis/index.html" data-slug="csis"><span class="n">08</span><span class="handle"><img src="frames/csis-112.webp" width="260" height="182" alt=""><span>CSIS</span></span><small>Agent memory</small><i>↗</i></a></li>
     </ol>
   </div>
   <section class="project" aria-label="Selected project">
     <div class="case">
       <div class="paper">
-        <div class="band"><span id="serial">01 / 08</span><span id="type">MuJoCo simulation</span><span class="barcode"></span></div>
+        <div class="band"><span id="serial">01 / 08</span><span id="type">MuJoCo simulation</span><button type="button" id="inspect" aria-label="Inspect key frames" aria-controls="moments" aria-expanded="false" hidden><span class="symbol film-icon" aria-hidden="true"></span><span>Key frames</span></button></div>
         <a href="h1/index.html" id="preview" tabindex="-1" aria-labelledby="question" aria-describedby="run-note">
           <img id="poster" decoding="async" width="1000" height="700" src="posters/h1.webp" alt="">
           <video muted playsinline loop preload="none" aria-hidden="true"></video>
         </a>
+        <div id="moments" role="group" aria-label="Key frames" hidden></div>
         <div class="caption" aria-live="polite" aria-atomic="true">
           <h2 id="question">Can a humanoid follow a walk it has never seen?</h2>
           <a id="open" href="h1/index.html" aria-label="Open Humanoid walking">Open <span>↗</span></a>
@@ -59,12 +61,18 @@
       <input id="scrub" type="range" min="0" max="199" value="0" step="1" aria-label="Preview frame" title="Drag or use arrow keys to pause and step through frames">
       <a id="source" href="https://github.com/jim4226/jim4226/tree/main/research/h1">Source ↗</a>
     </div>
+    <div class="frame-line">
+      <span id="frame-count" aria-hidden="true"></span>
+      <button type="button" id="share" hidden><span class="symbol copy-icon" aria-hidden="true"></span><span>Copy frame link</span></button>
+      <span role="status" id="share-status"></span>
+    </div>
     <p id="run-note">An H1 controller follows a walk held out of training. The counter measures the simulated pelvis’s forward travel.</p>
   </section>
  </div>
 </main>
 <footer>
  <span>Couva, Trinidad <b>→</b> Miami, Florida</span>
+ <a href="https://jaronm.com/code">Code ↗</a>
  <a href="https://jaronm.com/robotics">More robots ↗</a>
  <a href="https://github.com/jim4226/jim4226/blob/main/RESEARCH.md">Research notes ↗</a>
 </footer>

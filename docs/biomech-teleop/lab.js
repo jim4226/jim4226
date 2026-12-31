@@ -6,6 +6,9 @@
   const {dt,size,start,end,rad,curve}=Tracking;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const data = [Tracking.simulate(false),Tracking.simulate(true)];
+  let instrument=false, plates, viewRequest=0;
+  const viewer=el('walker').closest('.viewer');
+  const bodyLabel=el('walker').getAttribute('aria-label');
   let cut = false, series=data[0], zoom=false, running=!motion.matches;
   let position=4155, speed=.5, animation=0, clock=0, sequence=false;
   let enabled={truth:true,fused:true,cam:true}, panel, graph, graphRange;
@@ -140,6 +143,14 @@
     const {w,h,c}=panel,t=i*dt, n=series.fused[i], last=series.last[i];
     const observation=series.pose[last], ref=series.truth[i];
     const rig=geometry(t,n), leg=rig.near, pose=geometry(t,observation).near;
+    const missing=i-last>=7;
+    el('sensor').textContent=missing?'Camera gap':'Camera online';
+    el('path-light').classList.toggle('lost',missing);
+    el('phase').textContent=(rig.phase<.62?'Stance':'Swing')+' / '+Math.floor(rig.phase*100)+'%';
+    if(instrument){
+      KneeGauge.draw(panel,plates,ref,n,last<0 ? null : observation,missing,enabled);
+      return;
+    }
     const scale=zoom?Math.min(h/100,w/135):Math.min(h/211,w/196);
     const X=w*(zoom?.49:.465);
     const floorY=h-(w<520?37:49),Y=zoom?h*.51-leg.joint[1]*scale:floorY-rig.drop*scale;
@@ -208,10 +219,6 @@
       c.fillText('REF '+num(ref)+'°',w*.95,h*.39+font*4.4);
     }
     c.restore();
-    const missing=i-last>=7;
-    el('sensor').textContent=missing?'Camera gap':'Camera online';
-    el('path-light').classList.toggle('lost',missing);
-    el('phase').textContent=(rig.phase<.62?'Stance':'Swing')+' / '+Math.floor(rig.phase*100)+'%';
   }
   function chart(i){
     const {w,h,c}=graph, left=33,right=w-16,bottom=h-26,top=8;
@@ -270,7 +277,8 @@
     scene(i);chart(i);
     const t=num(i*dt,3)+' s';
     el('time').textContent=t;el('scrub').value=i;
-    el('scrub').setAttribute('aria-valuetext',t+' · fused '+num(series.fused[i])+' degrees · reference '+num(series.truth[i])+' degrees');
+    el('scrub').setAttribute('aria-valuetext',t+' · fused '+num(series.fused[i])+' degrees · reference '+num(series.truth[i])+' degrees'+
+      (series.last[i] >= 0 ? ' · last camera '+num(series.pose[series.last[i]])+' degrees' : ''));
     el('scrub').style.setProperty('--x',i*100/(size-1)+'%');
     el('state').textContent='Last camera frame '+((i-series.last[i])*5)+' ms ago · Fused error '+num(Math.abs(series.fused[i]-series.truth[i]),2)+'°';
   }
@@ -306,9 +314,27 @@
   el('reset').onclick=()=>stopAt(0);
   el('scrub').oninput=e=>stopAt(+e.target.value);
   el('scrub').addEventListener('pointerdown',()=>{interaction();running=false; updatePlayback()});
-  el('zoom').onclick=()=>{
-    zoom=!zoom;el('zoom').setAttribute('aria-pressed',String(zoom));
-    el('zoom').querySelector('span').textContent=zoom?'Full body':'Zoom knee';paint();
+  const views = [...document.querySelectorAll('button[data-view]')];
+  for (const btn of views) btn.onclick=async()=>{
+    const key=++viewRequest, gauge=btn.id==='gauge';
+    const status=el('gauge-message');
+    status.textContent='';
+    if(gauge && !plates) {
+      status.textContent='Loading instrument…';
+      try { plates=await KneeGauge.load(panel.w); }
+      catch {
+        if(key===viewRequest)status.textContent='Gauge unavailable. Try again or switch views.';
+        return;
+      }
+      if(key!==viewRequest)return;
+      status.textContent='';
+    }
+    for(const control of views)control.setAttribute('aria-pressed',String(control===btn));
+    instrument=gauge;zoom=btn.id==='zoom';
+    viewer.classList.toggle('with-gauge',instrument);
+    el('walker').setAttribute('aria-label',gauge?
+      'Virtual knee gauge. Bones follow the reference. The inner pointer shows the estimate and the outer pointer shows the last camera reading.':bodyLabel);
+    paint();
   };
   el('cut').onclick=()=>{
     cut=!cut;series=data[+cut];
@@ -317,7 +343,7 @@
     if(cut){
       sequence=running=!motion.matches;
       position=sequence?4060:4155;
-      el('hint').textContent=sequence?'Watch the orange shin as the video cuts out.':'Paused near peak flexion. Press play to see the camera return.';
+      el('hint').textContent=sequence?'Watch the orange camera reading as the video cuts out.':'Paused near peak flexion. Press play to see the camera return.';
       enabled.cam=enabled.fused=true;showLines();
     }else{
       sequence=false;running=false;
@@ -353,6 +379,7 @@
   motion.addEventListener('change',e=>{if(e.matches)stopAt(position)});
   function sizePlots(){panel=field('walker');graph=field('plot');paint()}
   sizePlots();metrics();updatePlayback();
+  if(new URLSearchParams(location.search).get('view')==='gauge')el('gauge').click();
   const observer=new ResizeObserver(sizePlots);
   observer.observe(el('walker'));observer.observe(el('plot'));
   new IntersectionObserver(entries=>{

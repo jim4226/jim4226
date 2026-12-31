@@ -113,7 +113,16 @@ async function run(browser,slug) {
         assert.equal(await page.locator('#budget').inputValue(),'30');
         await press('#unavailable','End');break;
       case 'biomech-teleop':
-        await click('#cut');await click('#zoom');await press('#scrub','End');await click('details summary:has-text("Which sensor changed?")');await click('label[for="late"]');
+        await click('#cut');await click('#zoom');await pressed('#zoom');
+        const clock=await page.locator('#scrub').inputValue();
+        await click('#gauge');
+        await page.waitForSelector('#gauge[aria-pressed=true]');
+        await pressed('#gauge');
+        assert.equal(await page.locator('#scrub').inputValue(),clock);
+        assert.match(await page.locator('#scrub').getAttribute('aria-valuetext'),/last camera 5\.4 degrees/);
+        await press('#scrub','Home');await press('#scrub','End');
+        await click('#body-view');await pressed('#body-view');
+        await click('details summary:has-text("Which sensor changed?")');await click('label[for="late"]');
         assert(await page.locator('#late').isChecked()); break;
       case 'bench':
         await click('#swap');await click('#vote');await click('#reset');

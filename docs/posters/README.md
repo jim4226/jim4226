@@ -34,3 +34,11 @@ The script checks the codec, dimensions, frame count, rate and duration. It comp
 - [OpenSim gait2392 geometry and credits](https://jaronm.com/projects/movement/skeleton/README.txt), Delp et al. and Anderson & Pandy, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Selected segments were posed to follow the tracker’s angle. [Synthetic gait sources](https://github.com/jim4226/biomech-teleop/blob/c888913a850047448ca8a1f5fa42a49b58e9df2a/python/biomech_teleop/normative_gait.py).
 - Wagner et al., [PTB-XL v1.0.3](https://doi.org/10.13026/kfzx-aw45), [dataset paper](https://doi.org/10.1038/s41597-020-0495-6), via [PhysioNet](https://doi.org/10.1161/01.CIR.101.23.e215). Median beat with overlaid phase masks, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Wasserthal et al., [TotalSegmentator v2](https://zenodo.org/records/10047292), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Selected CT structures were converted to meshes, colored and rendered in motion.
+
+## Jump to a measurement
+
+Choose a project, then **Key frames**. Each of the three thumbnails opens the exact frame it describes. The timeline and arrow buttons step through the film. **Copy frame link** on the web or **Pin frame** locally stores the project and zero-based frame number in the URL. For example, `#h1/134` opens the 135th frame. Inside an exhibit use the experiments button or Ctrl/⌘ K to search across all eight projects.
+
+`docs/moments.js` holds the annotations. Run `node checks/contacts.cjs --check` at the repository root to compare the 24 thumbnails with their selected source frames. Add `--write` to regenerate them with FFmpeg and libwebp. The checks use RGB pixel equality after resizing.
+
+The gallery uses [Radix Icons](https://github.com/radix-ui/icons/tree/112af91ad275a63c3a29b0da2588342af74ef9bf) under the [MIT license](../icons/Radix-MIT.txt) and [Commit Mono](https://github.com/eigilnikolajsen/commit-mono/tree/d407cd2bf8e01ca1db70544052fbbb9606406c3b) under the [SIL Open Font License](../fonts/CommitMono-OFL.txt).

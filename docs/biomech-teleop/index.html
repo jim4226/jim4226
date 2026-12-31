@@ -10,6 +10,7 @@
   <script src="../nav.js" defer></script>
   <script src="walk.js" defer></script>
   <script src="tracking.js" defer></script>
+  <script src="gauge.js" defer></script>
   <script src="lab.js" defer></script>
 <link rel="canonical" href="https://jim4226.github.io/jim4226/biomech-teleop/">
 <meta property="og:url" content="https://jim4226.github.io/jim4226/biomech-teleop/">
@@ -47,12 +48,15 @@
             </div>
           </div>
           <div class="viewer">
+            <div id="gauge-message" role="status"></div>
             <div class="reticle" aria-hidden="true"></div>
             <div class="topband small"><span><i id="path-light"></i><span id="sensor">Camera online</span></span><span>Simulated walk</span></div>
             <canvas id="walker" role="img" aria-label="Side view of a simulated walker. The bright leg tracks the estimated knee angle. The dotted orange shin marks the last camera observation."></canvas>
             <div class="bottomband small"><span id="phase">Swing</span>
-              <div class="focus">
-                <button type="button" id="zoom" aria-pressed="false"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/><circle cx="10" cy="10" r="3"/></svg><span>Zoom knee</span></button>
+              <div class="focus" role="group" aria-label="Choose a view">
+                <button type="button" data-view id="body-view" aria-pressed="true">Body</button>
+                <button type="button" data-view id="zoom" aria-pressed="false">Knee</button>
+                <button type="button" data-view id="gauge" aria-pressed="false">Gauge</button>
               </div>
             </div>
           </div>
@@ -86,7 +90,7 @@
           </div>
           <div class="legendline"><span id="source">Original walk</span> <span id="state">The camera samples every 35 ms.</span></div>
         </section>
-        <p class="credit">Synthetic gait curves after Perry &amp; Burnfield (2010) and Winter (2009). The upper body and track are illustrative.</p>
+        <p class="credit">Synthetic gait curves after Perry &amp; Burnfield (2010) and Winter (2009). The upper body and track are illustrative. In Gauge view the bones follow the reference. The inner dial follows the fused estimate and the outer dial holds the latest camera angle. I built the virtual instrument in Blender around <a href="https://github.com/jim4226/jim4226/tree/220590660007fc1c64bc2a15856df8c8239d9f6d/research/flexion">OpenSim gait2392 geometry</a> by Delp and colleagues, adapted under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
         <noscript>Enable JavaScript to replay the joint angles or <a href="https://github.com/jim4226/biomech-teleop/blob/main/demo/figures/fusion_knee.png">open the static plot</a>.</noscript>
       </div>
     </div>

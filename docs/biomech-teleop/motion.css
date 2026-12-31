@@ -196,3 +196,15 @@ main h1 em{font-style:normal;color:var(--hi)}
  .comparison p,.guard .followup{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.metric i:before{transition:none}}
+
+/* The full-body schematic, knee close-up and Blender gauge share one clock. */
+.focus{display:flex;align-items:center;pointer-events:auto;border:1px solid #365860;border-radius:4px;background:#071a23e6;padding:2px;gap:2px}
+.focus button[data-view]{justify-content:center;min-width:52px;min-height:32px;border-radius:2px;padding:0 10px;font:600 11px Consolas,monospace;letter-spacing:.06em}
+.focus button[aria-pressed=true]{background:var(--hi);color:#111b10}
+.viewer.with-gauge{background:radial-gradient(ellipse at 40% 39%,#224250 0,#101f2a 52%,#06171f)}
+.viewer.with-gauge:before{opacity:.5}
+#gauge-message:not(:empty){position:absolute;z-index:3;inset:auto 12px 61px;padding:10px;background:#0b2a38;color:#e5f6f9;pointer-events:none;text-align:center}
+@media(max-width:565px){
+ .bottomband{bottom:7px}
+ .focus button[data-view]{padding:0 6px;min-width:44px;min-height:34px;font-size:10px}
+}

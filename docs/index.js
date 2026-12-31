@@ -28,6 +28,7 @@
     const [fps, count] = films[list[current].dataset.slug];
     const frame = Math.max(0, Math.min(count-1, value));
     scrub.value = frame;
+    stamp.textContent = 'Frame ' + pad(frame+1) + ' / ' + pad(count);
     scrub.style.setProperty('--progress', (100*frame/(count-1))+'%');
     scrub.setAttribute('aria-valuetext', 'Frame '+(frame+1)+' of '+count+', '+(frame/fps).toFixed(2)+' seconds');
   }
@@ -48,6 +49,7 @@
   });
   scrub.addEventListener('input', () => {
     play = false;
+    viewSheet(false);
     pendingFrame = scrub.valueAsNumber;
     displayFrame(pendingFrame);
     sync();
@@ -59,9 +61,10 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let current=-1, play=!reduced.matches, timer, swipe, active=false, req=0, preventTap=false;
   const sync=()=>{
-    get('toggle').innerHTML=play?'<span>Ⅱ</span> Pause':'<span>▶</span> Play';
-    get('toggle').setAttribute('aria-label',play?'Pause preview':'Play preview');
-    if(!play||!active||document.hidden){req++;media.pause();return}
+    const rolling=play && moments.hidden;
+    get('toggle').innerHTML=rolling?'<span>Ⅱ</span> Pause':'<span>▶</span> Play';
+    get('toggle').setAttribute('aria-label',rolling?'Pause preview':'Play preview');
+    if(!play||!active||document.hidden||!moments.hidden){req++;media.pause();return}
     pendingFrame = null;
     ensureVideo();
     const ticket=++req;
@@ -81,6 +84,10 @@
       }
     }
     current=k;
+    frameToken++;
+    clearTimeout(notice);
+    message.textContent='';
+    share.classList.remove('confirmed');
     entry.setAttribute('aria-current','true');
     get('question').textContent=question;
     get('type').textContent=type;
@@ -98,12 +105,13 @@
     const [, count, description] = films[slug];
     get('run-note').textContent = description;
     scrub.max = count-1;
-    displayFrame(0);
+    if(!moments.hidden) cards(slug);
+    displayFrame(POSTER_FRAME[slug]);
     sync();
   }
   media.addEventListener('playing',()=>get('preview').classList.add('playing'));
   media.addEventListener('timeupdate', () => {
-    if (pendingFrame !== null || current < 0 || !media.readyState || media.seeking) return;
+    if (pendingFrame !== null || current < 0 || !media.readyState || media.seeking || (!media.paused && media.requestVideoFrameCallback)) return;
     const [fps] = films[list[current].dataset.slug];
     displayFrame(Math.floor(media.currentTime * fps + .0001));
   });
@@ -120,7 +128,10 @@
   });
   get('previous').onclick=()=>show(current-1);
   get('next').onclick=()=>show(current+1);
-  get('toggle').onclick=()=>{play=!play;sync()};
+  get('toggle').onclick=()=>{
+    if(!moments.hidden){play=true;viewSheet(false)}
+    else {play=!play;sync()}
+  };
   get('preview').addEventListener('touchstart',e=>{swipe=e.touches[0];preventTap=false},{passive:true});
   get('preview').addEventListener('touchend',e=>{
     const end=e.changedTouches[0];if(!swipe)return;
@@ -133,10 +144,113 @@
   reduced.addEventListener('change',()=>{if(reduced.matches){play=false;sync()}});
   new IntersectionObserver(([e])=>{active=e.isIntersecting;sync()}).observe(sheet);
   document.addEventListener('visibilitychange',sync);
-  const specified=list.findIndex(a=>a.dataset.slug===location.hash.slice(1));
-  show(Math.max(0,specified));
-  window.addEventListener('hashchange', () => {
-    const selected = list.findIndex(a => a.dataset.slug === location.hash.slice(1));
-    if (selected !== -1) show(selected);
+  // Keep the counter aligned with decoded frames between sparse timeupdate events.
+  if ('requestVideoFrameCallback' in media) {
+    const update = (_,meta) => {
+      if (current >= 0 && !media.paused && !media.seeking && pendingFrame === null && media.readyState >= 2) {
+        displayFrame(Math.floor(meta.mediaTime * films[list[current].dataset.slug][0] + .001));
+      }
+      media.requestVideoFrameCallback(update);
+    };
+    media.requestVideoFrameCallback(update);
+  }
+  const POSTER_FRAME = {"h1":134,"weight-hive":92,"biomech-teleop":94,"bench":15,"humanvector":100,"atlas":44,"workspace-brain":127,"csis":112};
+  // The contact sheet is an alternative way to inspect the *same* eight films.
+  // Keep its frame numbers and the slider in the same zero-based time domain.
+  const inspect = get('inspect'), moments = get('moments'), share = get('share');
+  const stamp = get('frame-count'), message = get('share-status');
+  const local = location.protocol === 'file:';
+  const pad = (n) => String(n).padStart(3, '0');
+  let notice, frameToken = 0;
+  inspect.hidden = share.hidden = false;
+  if (local) {
+    share.classList.add('local');
+    share.lastElementChild.textContent = 'Pin frame';
+    share.title = 'Save the current frame in this tab’s address';
+  }
+  function cards(slug) {
+    const content = document.createDocumentFragment();
+    for (const [frame,title,note] of MOMENTS[slug]) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.frame = frame;
+      const pic = document.createElement('img');
+      pic.src = 'frames/' + slug + '-' + frame + '.webp';
+      pic.alt = ''; pic.width = 260; pic.height = 182;
+      const description = document.createElement('span');
+      const label = document.createElement('strong');
+      label.textContent = title;
+      const line = document.createElement('span');
+      line.textContent = note;
+      const time = document.createElement('small');
+      time.textContent = (frame/films[slug][0]).toFixed(2) + ' s';
+      description.append(label, line);
+      btn.append(pic,description,time);
+      btn.addEventListener('click', () => {
+        goTo(frame);
+        scrub.focus({preventScroll:true});
+      });
+      content.append(btn);
+    }
+    moments.replaceChildren(content);
+  }
+  function viewSheet(visible) {
+    if (visible === !moments.hidden) return;
+    if (visible) cards(list[current].dataset.slug);
+    moments.hidden = !visible;
+    get('preview').hidden = visible;
+    inspect.setAttribute('aria-expanded',String(visible));
+    inspect.setAttribute('aria-label',visible?'Return to replay':'Inspect key frames');
+    inspect.lastElementChild.textContent = visible ? 'Replay' : 'Key frames';
+    sheet.classList.toggle('inspecting',visible);
+    if (visible) media.pause();
+    sync();
+  }
+  inspect.addEventListener('click',()=>viewSheet(moments.hidden));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!moments.hidden) {viewSheet(false);inspect.focus()}
   });
+  function goTo(frame) {
+    play = false;
+    viewSheet(false);
+    scrub.value = frame;
+    scrub.dispatchEvent(new Event('input'));
+  }
+  function tell(text) {
+    clearTimeout(notice);
+    message.textContent=text;
+    share.classList.add('confirmed');
+    notice=setTimeout(()=>{message.textContent='';share.classList.remove('confirmed')},3000);
+  }
+  share.addEventListener('click',async()=>{
+    const slug = list[current].dataset.slug;
+    const [fps,total] = films[slug];
+    // The poster also has an exact frame, even if preload is disabled.
+    const frame = !get('preview').classList.contains('playing') && !media.readyState
+      ? POSTER_FRAME[slug] : Math.min(total-1, Math.floor(media.currentTime*fps + .0001));
+    goTo(frame);
+    const here = new URL(location.href);
+    here.hash = slug + '/' + frame;
+    try { history.replaceState(history.state, '', here.href); }
+    catch { location.hash = here.hash; }
+    if(local){ tell('Frame pinned');return; }
+    const token=++frameToken;
+    try {
+      await navigator.clipboard.writeText(here.href);
+      if(token===frameToken) tell('Link copied');
+    } catch {
+      if(token===frameToken) tell('Use address bar');
+    }
+  });
+  function followAddress() {
+    const [slug, raw, ...extra] = location.hash.slice(1).split('/');
+    const selected = list.findIndex(a=>a.dataset.slug===slug);
+    if (selected===-1) { if (current<0) show(0); return; }
+    const valid = extra.length===0 && /^\d{1,3}$/.test(raw) && Number(raw)<films[slug][1];
+    if (valid) play=false;
+    show(selected);
+    if (valid) goTo(Number(raw));
+  }
+  followAddress();
+  window.addEventListener('hashchange',followAddress);
 })();

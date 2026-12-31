@@ -1,0 +1,251 @@
+/* The bar inherits each exhibit's foreground and background. */
+:host {
+  display: block;
+  position: relative;
+  z-index: 100;
+  color: var(--nav-ink, inherit);
+  background: var(--nav-bg, transparent);
+  font: 500 13px/1.3 system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  --code: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+:host::after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-top: -1px;
+  background: currentColor;
+  opacity: .22;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+a, button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  min-height: 42px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  text-align: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px }
+svg { width: 16px; height: 16px; flex: none }
+nav, header, footer { display: flex; align-items: center }
+nav {
+  margin: auto;
+  padding: 0 clamp(16px, 3.5vw, 72px);
+  gap: clamp(14px, 1.7vw, 28px);
+  max-width: 2050px;
+  overflow: visible;
+  white-space: nowrap;
+}
+nav a:not(.brand):hover, footer a:hover, .empty button:hover, .switch:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+nav a svg, footer a svg { width: 13px; height: 13px }
+.brand { gap: 10px; font-weight: 650 }
+.brand b { font-size: 19px; font-weight: 850; letter-spacing: -1.2px }
+.divider { width: 1px; height: 16px; background: currentColor; opacity: .25 }
+.switch { gap: 9px; font-weight: 580 }
+.counter { font: 12px var(--code); opacity: .8; letter-spacing: .03em }
+.gap { flex: 1 }
+.next span { font-weight: 650 }
+.next svg { width: 17px; height: 17px }
+kbd {
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 5px;
+  font: 500 11px/1.35 var(--code);
+  white-space: nowrap;
+}
+@media (max-width: 940px) { .brand span { display: none } }
+@media (max-width: 790px) { .next span { display: none } }
+@media (pointer: coarse), (max-width: 625px) { .switch kbd { display: none } }
+@media (max-width: 550px) {
+  nav { gap: 11px; font-size: 12px }
+  .portfolio { display: none }
+  .switch { gap: 6px }
+}
+@media (max-width: 365px) {
+  nav { padding: 0 10px; gap: 9px }
+  .counter { display: none }
+}
+
+/* Keep the two columns steady while filtering and switching frames. */
+dialog {
+  --paper: #fffdf7;
+  --ink: #132e27;
+  --muted: #546460;
+  --rule: #dbded5;
+  --red: #aa351d;
+  --tint: #e5efe6;
+  color-scheme: light;
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: auto;
+  width: min(800px, calc(100% - 32px));
+  max-width: none;
+  height: min(544px, calc(var(--visible-height, 100dvh) - 32px));
+  max-height: none;
+  border: 1px solid #183b3140;
+  border-radius: 17px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 28px 90px #031a1845, 0 3px 16px #031a1826;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  font-size: 14px;
+}
+dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto }
+dialog::backdrop { background: #06161288; -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px) }
+dialog :focus-visible { outline-color: var(--red); outline-offset: -2px }
+header {
+  height: 64px;
+  padding: 0 16px 0 22px;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+header:has(input:focus-visible) { border-color: #37655b; box-shadow: inset 0 -1px #37655b }
+header:has(input:focus-visible) > svg { color: var(--red) }
+header > svg { width: 22px; height: 22px }
+input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  color: inherit;
+  caret-color: var(--red);
+  background: transparent;
+  font: inherit;
+  font-size: 17px;
+  letter-spacing: -.015em;
+}
+input::placeholder { color: var(--muted); opacity: 1 }
+input::-webkit-search-cancel-button { width: 20px; height: 20px; cursor: pointer }
+.close { justify-content: center; min-width: 42px; border-radius: 6px }
+.close svg { display: none }
+.close:hover kbd { background: var(--tint) }
+.choices { display: grid; grid-template-columns: 40% 60%; min-height: 0 }
+#results {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 3px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#results a {
+  flex: 1 0 auto;
+  max-height: 49px;
+  min-height: 45px;
+  gap: 15px;
+  padding: 0 13px;
+  border-radius: 8px;
+}
+.number { font: 12px var(--code); letter-spacing: .04em; color: var(--muted) }
+.details { min-width: 0; flex: 1 }
+.details strong { font-size: 15px; letter-spacing: -.015em; font-weight: 590 }
+.details span, #results img { display: none }
+.here { color: var(--red); font: 12px var(--code) }
+#results svg { visibility: hidden }
+#results a[aria-selected="true"] { background: var(--tint) }
+#results a[aria-selected="true"] svg { visibility: visible }
+#results a[aria-selected="true"] .number { color: var(--red) }
+.preview {
+  display: grid;
+  align-content: center;
+  grid-template-rows: minmax(0,1fr) auto auto auto;
+  min-height: 0;
+  padding: 18px 24px 21px;
+  border-left: 1px solid var(--rule);
+  gap: 0;
+}
+.preview img {
+  justify-self: center;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 7px;
+}
+.topic {
+  margin: 16px 0 5px;
+  font: 12px/1.2 var(--code);
+  text-transform: uppercase;
+  letter-spacing: .055em;
+  color: var(--red);
+}
+.preview strong, .empty strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(22px, 3vw, 26px);
+  font-weight: normal;
+  letter-spacing: -.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.prompt { color: var(--muted); margin-top: 6px; font-weight: 450 }
+.preview:hover strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+.empty { grid-column: 1 / -1; display: grid; place-content: center; justify-items: center; gap: 10px }
+.empty button { color: var(--red) }
+footer {
+  height: 50px;
+  padding: 0 22px;
+  border-top: 1px solid var(--rule);
+  gap: 22px;
+  font-size: 13px;
+}
+#instructions { display: flex; align-items: center; gap: 4px; margin-left: auto; color: var(--muted); font-size: 12px }
+#instructions kbd { font-family: system-ui, sans-serif; font-size: 13px }
+#instructions kbd:nth-child(2) { margin-right: 3px }
+#instructions kbd:last-child { margin: 0 3px 0 10px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+/* Use the list itself for previews on small or landscape phone screens. */
+@media (max-width: 700px), (max-height: 460px) {
+  dialog {
+    width: min(510px, calc(100% - 18px));
+    height: min(688px, calc(var(--visible-height, 100dvh) - 22px));
+    border-radius: 14px;
+  }
+  .choices { display: block }
+  .preview, .number, #instructions, .close kbd { display: none }
+  .close svg { display: block; width: 19px; height: 19px }
+  header { gap: 9px; height: 56px; padding: 0 6px 0 15px }
+  input { font-size: 16px }
+  #results { height: 100%; padding: 7px; gap: 2px }
+  #results a { min-height: 65px; max-height: 70px; padding: 6px 9px; gap: 11px; flex: 1 0 auto }
+  #results img { display: block; width: 64px; height: auto; border-radius: 5px }
+  #results svg { visibility: visible; width: 14px; height: 14px }
+  .details strong { font-size: 14px }
+  .details span { display: block; color: var(--muted); font-weight: 450; font-size: 13px; margin-top: 2px }
+  .empty { height: 100%; gap: 2px }
+  footer { justify-content: space-between; padding: 0 15px; height: 46px; gap: 8px; font-size: 12px }
+}
+@media (max-width: 360px) {
+  #results img { width: 50px }
+  #results a { gap: 8px; padding: 6px }
+  .details span { font-size: 12px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: appear .15s ease-out }
+  @keyframes appear { from { transform: translateY(5px); opacity: .6 } }
+}
+@media (forced-colors: active) {
+  #results a[aria-selected="true"], input:focus-visible { outline: 2px solid Highlight; outline-offset: -2px }
+}
