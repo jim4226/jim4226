@@ -6,10 +6,7 @@ On the bench, the [elbow exosuit I built](https://jaronm.com/robotics#machines) 
 
 **[Try eight interactive experiments ↗](https://jim4226.github.io/jim4226/)** · [Robotics](https://jaronm.com/robotics) · [Papers and methods](RESEARCH.md) · [Portfolio](https://jaronm.com/) · [Email](mailto:jim4226@miami.edu)
 
-<a href="https://jim4226.github.io/jim4226/"><picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/experiments.png">
-  <img width="910" src="assets/experiments.gif" alt="Open my experiments. A humanoid follows a human reference walk, a shared model edit changes earlier answers, and an anatomical point cloud separates into regions.">
-</picture></a>
+<a href="https://jim4226.github.io/jim4226/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/jim4226/jim4226/main/assets/experiments.png"><img width="910" src="assets/experiments.gif" alt="Open my experiments. A humanoid follows a human reference walk, a shared model edit changes earlier answers, and an anatomical point cloud separates into regions."></picture></a>
 
 ## Three places to start
 
